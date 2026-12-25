@@ -1602,11 +1602,19 @@ window.TrailView = (function(){
   /* locked: the page cannot scroll or bounce, and everything
      that is not the game waits until Unlock */
   html.locked, html.locked body{ overflow:hidden; overscroll-behavior:none; }
-  html.locked body{ position:fixed; left:0; right:0; width:100%; }
+  html.locked body{ position:fixed; left:0; right:0; width:100%; touch-action:none; }
   html.locked .splash,
   html.locked aside, html.locked .revision-footer,
   html.locked .controls-hint, html.locked .scoreboard{ display:none; }
   html.locked .game-col{ touch-action:none; }
+  /* Revision 103 belt-and-braces: the board frame itself
+     also refuses touch gestures outright while locked, so
+     a drag that starts on the frame's edge — not just on
+     the canvas or the column — can never be read as a
+     page scroll or a rubber-band pull. The start card's
+     own pan-y rule below still wins inside the overlay,
+     whose scroll container sits under the frame. */
+  html.locked .board-frame{ touch-action:none; }
   /* the start card may still need its own little scroll */
   html.locked .overlay{ touch-action:pan-y; }
   /* sideways keeps its own fixed, turned placement — this
@@ -1949,30 +1957,31 @@ window.TrailView = (function(){
   html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .board-frame{
     padding:1px; border-width:1px; border-radius:14px;
     width:min(100%, calc((var(--avail-h) - 152px) * 19 / 21 + 4px));
-    /* Revision 102: no more margin-block:auto centring on
-       the phone. The board used to park in the middle of
-       the leftover height, leaving a wide band of empty
-       sky between the sign and the maze; now it anchors
-       directly under the sign (the sign's own margin is
-       the only gap), and the leftover height collects
-       below the Unlock pill instead of around the board.
-       The width rule above is untouched — same board,
-       same size, just no longer floating in the middle. */
-    margin-block:0;
+    /* Revision 103: the margin-block:auto centring is BACK.
+       Revision 102 anchored the board hard under the sign
+       (margin-block:0, below) and put the Unlock pill in
+       the column flow — and on Jimmy's phone the lock
+       stopped holding: drags on the maze slid the whole
+       page around. The lock outranks the tight anchoring,
+       so the locked column goes back to exactly the
+       Revision 101 geometry that held still: board centred
+       in the leftover height by its auto margins, pill
+       pinned to the corner out of flow (see the note at
+       the pill rule below). The width rule above is
+       untouched — same board, same size. */
+    margin-block:auto;
   }
-  /* Revision 102: the Unlock pill rides in the column
-     right under the board on a locked phone, instead of
-     pinning itself to the bottom of the screen across a
-     second empty band. It is the next thing in the
-     column after the board frame, so in flow it sits a
-     small margin under the maze, right-aligned like
-     before; its tap, its look and what it does are
-     unchanged. Sideways, tablet and desktop keep the
-     corner-pinned pill they already had. */
-  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) #btn-unlock{
-    position:static; align-self:flex-end;
-    margin:10px 10px 0 0;
-  }
+  /* Revision 103: the Unlock pill is OUT of the column flow
+     again. Revision 102 made it a static flex item riding
+     under the board; that put an extra in-flow box inside
+     the locked column, changed the column's content height
+     and overflow behaviour, and the page started sliding
+     under Jimmy's thumb mid-maze. The pill goes back to
+     the base rule above (html.locked #btn-unlock): pinned
+     to the bottom-right corner of the locked game column,
+     out of flow, exactly as it was in Revision 101 when
+     the lock held. Its tap, its look and what it does are
+     unchanged — only where it sits in the layout. */
   html.locked.land:not(.desktop):not(.tablet) .wrap{
     padding:2px max(4px, env(safe-area-inset-right, 0px)) 2px max(4px, env(safe-area-inset-left, 0px));
   }
@@ -4272,7 +4281,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 102</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 103</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4281,7 +4290,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 102;
+var GAME_REVISION = 103;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -13840,5 +13849,6 @@ try{
   } catch(e){}
 })();
 </script>
+
 </body>
 </html>
