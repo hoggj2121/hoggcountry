@@ -4453,7 +4453,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 97</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 98</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4462,7 +4462,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 97;
+var GAME_REVISION = 98;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -4886,34 +4886,43 @@ var MAZES = [
   MAZES.push(MAZES[c[0]].slice(0,6).concat(MAZES[c[1]].slice(6,13), MAZES[c[2]].slice(13)));
 });
 
+/* Revision 98: the section scenery now matches Jimmy's real
+   hike. He started in Georgia in February in snow about six
+   inches deep, and the snow ran up through North Carolina —
+   and nowhere past there: no snow in New Hampshire, and Maine
+   was September, green and gold. So Georgia and the Smokies
+   (the North Carolina section) wear the snow scenery, every
+   section past North Carolina is snow-free, and Maine keeps
+   its sunrise in September green and gold. Names, shelters
+   and stories are untouched. */
 var THEMES = [
   { name:"Springer Mountain", sub:"Georgia · Mile 0 · southern end", short:"The first white blaze",
     state:"Georgia", mile:0, shelter:"Springer Mountain Shelter", shelterShort:"Springer Mountain Shelter",
     camps:["Three Forks","Hawk Mountain"],
     landmarks:"The summit plaque on Springer, Long Creek Falls, and Blood Mountain — the highest point on Georgia's AT — before the trail walks right through Mountain Crossings at Neel Gap.",
     pace:"Sleepy. Learn the blazes and the stick.",
-    maze:0, decor:"pine", air:"pollen", step:"dust", dot:"#22a355",
-    path:"#ffdf8e", path2:"#ffd166", speck:"rgba(217,119,6,.4)", speck2:"rgba(255,255,255,.65)",
-    edge:"#1e7a46", top:"#35b558", top2:"#2da44e", rim:"rgba(255,255,255,.75)",
-    blaze:"#ffffff", den:"#ffcf87", bonus:"coffee", bonusName:"Three Forks trail magic", bonusPts:300 },
+    maze:0, decor:"snow", air:"snow", step:"snowpuff", dot:"#29a8e0",
+    path:"#eef7ff", path2:"#dbeeff", speck:"rgba(30,130,200,.45)", speck2:"rgba(255,255,255,.95)",
+    edge:"#4a90d9", top:"#ffffff", top2:"#e8f7ff", rim:"rgba(255,255,255,.95)",
+    blaze:"#ffffff", den:"#eaf7ff", bonus:"coffee", bonusName:"Three Forks trail magic", bonusPts:300 },
   { name:"Great Smoky Mountains", sub:"NC / Tennessee · Mile 166", short:"Fontana Dam to Newfound Gap",
     state:"NC / TN", mile:166, shelter:"Icewater Spring Shelter", shelterShort:"Icewater Spring",
     camps:["Birch Spring","Mollies Ridge"],
     landmarks:"Across Fontana Dam, up over Kuwohi (Clingmans Dome) at 6,643 feet — the highest point on the whole AT — then Newfound Gap and Charlies Bunion. Bear country, properly.",
     pace:"Smokies bears are awake now.",
-    maze:1, decor:"pine", air:"pollen", step:"dust", dot:"#1493b8",
-    path:"#ffe3a3", path2:"#ffd98a", speck:"rgba(217,119,6,.38)", speck2:"rgba(255,255,255,.65)",
-    edge:"#147d8a", top:"#2aa7c9", top2:"#35bcd6", rim:"rgba(255,255,255,.8)",
-    blaze:"#ffffff", den:"#ffd28a", bonus:"burger", bonusName:"Gatlinburg cheeseburger", bonusPts:500 },
+    maze:1, decor:"snow", air:"snow", step:"snowpuff", dot:"#29a8e0",
+    path:"#e8f4ff", path2:"#d6ecff", speck:"rgba(30,130,200,.45)", speck2:"rgba(255,255,255,.95)",
+    edge:"#3f7fbf", top:"#f7fcff", top2:"#e2f2ff", rim:"rgba(255,255,255,.95)",
+    blaze:"#ffffff", den:"#eaf7ff", bonus:"burger", bonusName:"Gatlinburg cheeseburger", bonusPts:500 },
   { name:"Roan Highlands", sub:"Tennessee · Mile 380 · snow on the balds", short:"Snowy balds to Damascus",
     state:"Tennessee", mile:380, shelter:"Roan High Knob Shelter", shelterShort:"Roan High Knob",
     camps:["Doll Flats","Watauga Lake"],
     landmarks:"Jane Bald and the Hump Mountains under a blanket of snow — Jimmy said he had to ski up Roan Mountain and ski back down it — with a night in Roan High Knob, the highest shelter on the AT, then down past Watauga Lake into Damascus, the friendliest town on the trail.",
     pace:"Open, snowy balds. Nowhere to hide, and they know it.",
-    maze:3, decor:"roansnow", air:"snow", step:"snowpuff", dot:"#29a8e0",
-    path:"#bfe6ff", path2:"#a5d8ff", speck:"rgba(30,130,200,.45)", speck2:"rgba(255,255,255,.95)",
-    edge:"#7fc4ea", top:"#ffffff", top2:"#e8f7ff", rim:"rgba(255,255,255,.95)",
-    blaze:"#ffffff", den:"#eaf7ff", bonus:"pie", bonusName:"Damascus diner pie", bonusPts:700 },
+    maze:3, decor:"pine", air:"pollen", step:"dust", dot:"#3fbf4f",
+    path:"#f7dc8f", path2:"#f2cd72", speck:"rgba(217,119,6,.38)", speck2:"rgba(255,255,255,.65)",
+    edge:"#3d7a2e", top:"#7ac74f", top2:"#68b83e", rim:"rgba(255,255,255,.75)",
+    blaze:"#ffffff", den:"#ffcf87", bonus:"pie", bonusName:"Damascus diner pie", bonusPts:700 },
   { name:"Grayson Highlands", sub:"Virginia · Mile 500 · wild ponies", short:"Ponies and the Triple Crown",
     state:"Virginia", mile:500, shelter:"Thomas Knob Shelter", shelterShort:"Thomas Knob",
     camps:["Rhododendron Gap","Catawba Mountain"],
@@ -4964,18 +4973,18 @@ var THEMES = [
     camps:["Garfield Ridge","Nauman Tentsite"],
     landmarks:"Franconia Ridge, Crawford Notch, and the Presidential Range to Mount Washington at 6,288 feet. The huts serve soup, the weather makes its own rules, and treeline is a memory.",
     pace:"Presidential fast. Spray barely slows them.",
-    maze:2, decor:"snow", air:"snow", step:"snowpuff", dot:"#29a8e0",
-    path:"#d6f0ff", path2:"#bfe6ff", speck:"rgba(30,130,200,.45)", speck2:"rgba(255,255,255,.95)",
-    edge:"#4a90d9", top:"#8fd0f2", top2:"#74c2ec", rim:"rgba(255,255,255,.95)",
-    blaze:"#ffffff", den:"#eaf7ff", bonus:"soup", bonusName:"AMC hut soup", bonusPts:2100 },
+    maze:2, decor:"stone", air:"pollen", step:"dust", dot:"#e07b39",
+    path:"#ffe0ae", path2:"#ffd28f", speck:"rgba(160,110,60,.4)", speck2:"rgba(255,255,255,.6)",
+    edge:"#546e7e", top:"#8ba3b5", top2:"#7b97a9", rim:"rgba(255,255,255,.85)",
+    blaze:"#ffffff", den:"#ffd9a0", bonus:"soup", bonusName:"AMC hut soup", bonusPts:2100 },
   { name:"Maine & Katahdin", sub:"Maine · Mile 1,917 · the last state", short:"Mahoosuc Notch to the summit sign",
     state:"Maine", mile:1917, shelter:"Hurd Brook Lean-to", shelterShort:"Hurd Brook",
     camps:["The Birches","Rainbow Lake"],
     landmarks:"Mahoosuc Notch — the hardest mile on the AT — the Bigelows, the Kennebec River ferry, Monson, and the 100-Mile Wilderness to Baxter State Park. Katahdin, 5,269 feet, is the end of it.",
     pace:"Maine-fast. Everything up here wants your food bag.",
-    maze:6, decor:"night", air:"firefly", step:"dust", dot:"#6a6ad4",
+    maze:6, decor:"night", air:"firefly", step:"dust", dot:"#e0a32e",
     path:"#ffd9a0", path2:"#ffc98a", speck:"rgba(217,119,6,.4)", speck2:"rgba(255,255,255,.65)",
-    edge:"#5b5bd6", top:"#7b7be0", top2:"#6a6ad4", rim:"rgba(255,214,232,.9)",
+    edge:"#1e7a46", top:"#35b558", top2:"#2da44e", rim:"rgba(255,243,176,.9)",
     blaze:"#ffffff", den:"#ffd9b0", bonus:"sign", bonusName:"Katahdin summit sign", bonusPts:2500 }
 ];
 
@@ -8425,11 +8434,12 @@ var PALS = {
   autumn: { tree:{set:["#ff5252","#ff8a1e","#ffb703","#ff6b9d","#e63946"],hi:"#fff3b0",trunk:"#8a5a30"},
             bush:{a:"#f4511e",b:"#ff8a1e",berries:true},
             rock:{a:"#c9a88a",b:"#e0c2a2"} },
-  /* Maine at sunrise, not midnight: blue spruce, teal and
-     pink under a gold tread, fireflies turned to sparkles */
-  night:  { tree:{a:"#3a86ff",b:"#00b4d8",trunk:"#8a5a30"},
-            bush:{a:"#8338ec",b:"#ff6b9d"},
-            rock:{a:"#90a4e8",b:"#b3c2f2"} },
+  /* Maine at sunrise in September (Revision 98): green
+     spruce and gold under a gold tread, fireflies turned to
+     sparkles — no snow up here, the way Jimmy found it */
+  night:  { tree:{a:"#1e9e5a",b:"#3fbf4f",trunk:"#8a5a30"},
+            bush:{a:"#d99a26",b:"#f2c14e"},
+            rock:{a:"#a8a29a",b:"#c9c2b4"} },
   stone:  { tree:{a:"#12b76a",b:"#2ed573",trunk:"#a66a35"},
             bush:{a:"#17b978",b:"#3ddc84"},
             rock:{a:"#aab6e8",b:"#c6cff5",moss:true} }
