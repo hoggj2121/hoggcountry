@@ -1949,6 +1949,29 @@ window.TrailView = (function(){
   html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .board-frame{
     padding:1px; border-width:1px; border-radius:14px;
     width:min(100%, calc((var(--avail-h) - 152px) * 19 / 21 + 4px));
+    /* Revision 102: no more margin-block:auto centring on
+       the phone. The board used to park in the middle of
+       the leftover height, leaving a wide band of empty
+       sky between the sign and the maze; now it anchors
+       directly under the sign (the sign's own margin is
+       the only gap), and the leftover height collects
+       below the Unlock pill instead of around the board.
+       The width rule above is untouched — same board,
+       same size, just no longer floating in the middle. */
+    margin-block:0;
+  }
+  /* Revision 102: the Unlock pill rides in the column
+     right under the board on a locked phone, instead of
+     pinning itself to the bottom of the screen across a
+     second empty band. It is the next thing in the
+     column after the board frame, so in flow it sits a
+     small margin under the maze, right-aligned like
+     before; its tap, its look and what it does are
+     unchanged. Sideways, tablet and desktop keep the
+     corner-pinned pill they already had. */
+  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) #btn-unlock{
+    position:static; align-self:flex-end;
+    margin:10px 10px 0 0;
   }
   html.locked.land:not(.desktop):not(.tablet) .wrap{
     padding:2px max(4px, env(safe-area-inset-right, 0px)) 2px max(4px, env(safe-area-inset-left, 0px));
@@ -4249,7 +4272,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 101</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 102</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4258,7 +4281,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 101;
+var GAME_REVISION = 102;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
