@@ -3476,7 +3476,7 @@ window.TrailView = (function(){
    (no sound button; autoplay attempt plus first-tap-anywhere audio).
    Skip and natural finish both land on the game's start screen. */
 (function () {
-        var DUR = 40;
+        var DUR = 46;
         var stage = document.getElementById('ivStage');
         var mileNum = document.getElementById('ivMileNum');
         var placeChip = document.getElementById('ivPlaceChip');
@@ -3627,6 +3627,22 @@ window.TrailView = (function(){
         })();
 
         /* ---- timeline: the walk changes section by section ----
+           Revision 96: the Shenandoah formation stretch holds SIX
+           extra seconds. The whole tramily (the ivShelter line of
+           eight, each with their real-photo circle overhead) used
+           to flash by in 3.9 seconds (on at 15.6, off at 19.5);
+           Jimmy said it went so fast you never even saw them.
+           Now the formation stays on until 25.5 — 9.9 seconds in
+           all, more than double — hiking in place in formation
+           with every photo circle readable, the last six seconds
+           with the stage clear of the deer and pickups so nothing
+           competes with the faces. Every later beat, place
+           boundary and the mile counter shifted the same six
+           seconds later, and DUR grew 40 -> 46: no other scene
+           was shortened, removed or reordered, Georgia's deep
+           heavy snow (Revision 95) and Maine's rain (Revision 94)
+           are untouched, and the in-game Section 5 cutscene is
+           not part of this timeline at all.
            Georgia forest in deep, heavy snow -> Grayson pony country -> Shenandoah
            (downhill, deer, the whole tramily hiking with him) -> Rocksylvania
            (rocky ground, rattlesnake, the bear chase) -> New England
@@ -3647,31 +3663,31 @@ window.TrailView = (function(){
           { t: 16.2, fn: function () { deer.classList.add('on'); } },
           { t: 18.2, fn: function () { hush(); } },
           { t: 19.0, fn: function () { pickups.classList.remove('show'); deer.classList.remove('on'); } },
-          { t: 19.5, fn: function () { shelter.classList.remove('on'); } },
-          { t: 20.2, fn: function () { snake.classList.add('on'); } },
-          { t: 21.4, fn: function () { snake.classList.remove('on'); } },
-          { t: 21.6, fn: function () { startChase(); } },
-          { t: 24.3, fn: function () { endChase(); } },
-          { t: 24.4, fn: function () { say(5); tramily.classList.add('on'); } },
-          { t: 25.0, fn: function () { porcupine.classList.add('on'); } },
-          { t: 25.6, fn: function () { clearChase(); } },
-          { t: 26.9, fn: function () { hush(); } },
-          { t: 27.8, fn: function () { porcupine.classList.remove('on'); } },
-          { t: 28.5, fn: function () { tramily.classList.remove('on'); } },
-          { t: 29.2, fn: function () { moose.classList.add('on'); } },
-          { t: 30.6, fn: function () { say(6); } },
-          { t: 32.8, fn: function () { moose.classList.remove('on'); } },
-          { t: 33.0, fn: function () { hush(); } },
-          { t: 33.5, fn: function () { stage.classList.add('summiting'); summit.classList.add('show'); } },
-          { t: 37.5, fn: function () { showTitle(); } }
+          { t: 25.5, fn: function () { shelter.classList.remove('on'); } },
+          { t: 26.2, fn: function () { snake.classList.add('on'); } },
+          { t: 27.4, fn: function () { snake.classList.remove('on'); } },
+          { t: 27.6, fn: function () { startChase(); } },
+          { t: 30.3, fn: function () { endChase(); } },
+          { t: 30.4, fn: function () { say(5); tramily.classList.add('on'); } },
+          { t: 31.0, fn: function () { porcupine.classList.add('on'); } },
+          { t: 31.6, fn: function () { clearChase(); } },
+          { t: 32.9, fn: function () { hush(); } },
+          { t: 33.8, fn: function () { porcupine.classList.remove('on'); } },
+          { t: 34.5, fn: function () { tramily.classList.remove('on'); } },
+          { t: 35.2, fn: function () { moose.classList.add('on'); } },
+          { t: 36.6, fn: function () { say(6); } },
+          { t: 38.8, fn: function () { moose.classList.remove('on'); } },
+          { t: 39.0, fn: function () { hush(); } },
+          { t: 39.5, fn: function () { stage.classList.add('summiting'); summit.classList.add('show'); } },
+          { t: 43.5, fn: function () { showTitle(); } }
         ];
         var PLACES = [
           { until: 9.5,  name: 'Springer Mountain · Georgia' },
           { until: 14.5, name: 'Grayson Highlands · Pony Country' },
-          { until: 19.5, name: 'Shenandoah · Virginia' },
-          { until: 24.0, name: 'Rocksylvania · Pennsylvania' },
-          { until: 28.5, name: 'New England · The Big Climb' },
-          { until: 33.5, name: 'Maine Woods · Katahdin Climb' },
+          { until: 25.5, name: 'Shenandoah · Virginia' },
+          { until: 30.0, name: 'Rocksylvania · Pennsylvania' },
+          { until: 34.5, name: 'New England · The Big Climb' },
+          { until: 39.5, name: 'Maine Woods · Katahdin Climb' },
           { until: 99,   name: 'Mount Katahdin · Maine' }
         ];
         /* terrain per section index: Georgia opens in deep, heavy
@@ -3714,9 +3730,9 @@ window.TrailView = (function(){
             evIdx++;
           }
           /* mile counter */
-          var p = Math.min(t / 33.5, 1);
+          var p = Math.min(t / 39.5, 1);
           var miles = Math.floor(2198 * Math.pow(p, 1.12));
-          if (t >= 33.5) miles = 2198;
+          if (t >= 39.5) miles = 2198;
           mileNum.textContent = miles.toLocaleString('en-US');
           /* place label + the section's terrain (tilt, rocks, snow) */
           for (var i = 0; i < PLACES.length; i++) {
@@ -4411,7 +4427,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 95</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 96</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4420,7 +4436,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 95;
+var GAME_REVISION = 96;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
