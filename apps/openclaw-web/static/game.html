@@ -259,6 +259,7 @@ window.TrailView = (function(){
   @media (prefers-reduced-motion: reduce){
     .splash-blaze, .splash-cross{ animation:none; }
     .splash-scroll svg{ animation:none; }
+    .journal-scroll-hint svg{ animation:none; }
   }
   .splash-head{ grid-area:head; align-self:end; position:relative; z-index:1; }
   .splash-sign{
@@ -748,6 +749,27 @@ window.TrailView = (function(){
   .card .final .v{ font-family:"Alfa Slab One",serif; font-size:26px; color:var(--navy); }
   .overlay .card{ max-height:100%; overflow-y:auto; scrollbar-width:thin; }
   .overlay.full .card{ max-height:none; overflow-y:visible; }
+  /* Revision 97: the section-complete journal can open with
+     its next step below the fold and nothing saying so.
+     While more of the page hides below, this pill pins to
+     the bottom edge of the journal screen and says to
+     scroll; once the bottom is reached (save banner and
+     Hike on in view) it steps aside, and it never shows
+     when the whole page fits on screen. Same pill style as
+     the start screen's scroll-down hint (Revision 80). */
+  .journal-scroll-hint{
+    position:fixed; left:50%; transform:translateX(-50%); z-index:6;
+    bottom:calc(12px + var(--safe-bottom, 0px));
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+    padding:9px 17px; border-radius:999px; border:0; cursor:pointer;
+    background:#ffffff; color:var(--navy);
+    font-family:"Barlow",sans-serif; font-size:14px; font-weight:800;
+    box-shadow:0 8px 20px rgba(18,58,109,.45);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .journal-scroll-hint[hidden]{ display:none; }
+  .journal-scroll-hint svg{ width:16px; height:16px; animation:scroll-nudge 1.8s ease-in-out infinite; }
+  .journal-scroll-hint:focus-visible{ outline:3px solid var(--navy); outline-offset:2px; }
 
   /* save point, second button, wipe confirm, score entry */
   .save-point{
@@ -1787,9 +1809,9 @@ window.TrailView = (function(){
      decorations rest — a cheap phone spends its strength on
      answering the thumb, not on 27 glowing bulbs */
   html.card-up .xmas-bulb, html.card-up .splash-blaze, html.card-up .splash-cross,
-  html.card-up .splash-scroll svg{ animation-play-state:paused; }
+  html.card-up .splash-scroll svg, html.card-up .journal-scroll-hint svg{ animation-play-state:paused; }
   html.low-perf .xmas-bulb, html.low-perf .splash-blaze, html.low-perf .splash-cross,
-  html.low-perf .splash-scroll svg{ animation:none; }
+  html.low-perf .splash-scroll svg, html.low-perf .journal-scroll-hint svg{ animation:none; }
   .overlay .card{ touch-action:pan-y; }
   /* ==========================================================
      Big screens. The phone layout above is close and stays
@@ -4266,6 +4288,10 @@ window.TrailView = (function(){
             </div>
             <div class="fine" id="ov-fine">Drag the joystick, swipe the trail, or use the arrow keys</div>
           </div>
+          <!-- Revision 97: pinned scroll hint for the journal
+               screen — JS shows it only while a journal page
+               still hides content below the fold -->
+          <button class="journal-scroll-hint" id="ov-scroll-hint" type="button" hidden>Scroll up for more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></button>
         </div>
       </div>
 
@@ -4427,7 +4453,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 96</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 97</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4436,7 +4462,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 96;
+var GAME_REVISION = 97;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -12553,8 +12579,37 @@ function showOverlay(mode){
     $("ov-level").textContent=G.level+" / "+THEMES.length;
   }
   ov.dataset.mode=mode;
+  updateJournalHint();
 }
 function hideOverlay(){ $("overlay").hidden=true; syncCardUp(); }
+
+/* Revision 97: the journal scroll hint. A finished section's
+   journal page can run past the bottom of the screen — story,
+   photo, Ramdino's check-in, the save banner and the Hike on
+   button — and open with the next step out of sight and
+   nothing saying there is more. While a journal page still
+   hides content below the fold, the pinned pill at the
+   bottom edge says to scroll up for more; once the player
+   reaches the bottom it steps aside, and when the whole
+   page fits on screen it never shows at all. The journal
+   overlay itself is the scroller (full mode), so its own
+   scroll and the photos loading in are what move the line. */
+function updateJournalHint(){
+  var ov=$("overlay"), hint=$("ov-scroll-hint");
+  if(!hint) return;
+  var moreBelow = !ov.hidden && ov.dataset.mode==="journal"
+    && (ov.scrollHeight-ov.clientHeight-ov.scrollTop)>24;
+  hint.hidden=!moreBelow;
+}
+$("overlay").addEventListener("scroll",updateJournalHint,{passive:true});
+$("overlay").addEventListener("load",updateJournalHint,true);
+window.addEventListener("resize",updateJournalHint);
+onTap($("ov-scroll-hint"),function(){
+  var ov=$("overlay");
+  var step=Math.max(160,ov.clientHeight-90);
+  if(ov.scrollBy) ov.scrollBy({top:step,behavior:reduced?"auto":"smooth"});
+  else ov.scrollTop+=step;
+});
 
 /* the card's second button, and the ask-once-more before
    anybody wipes a save point with a stray tap */
