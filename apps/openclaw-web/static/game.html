@@ -756,7 +756,9 @@ window.TrailView = (function(){
      scroll; once the bottom is reached (save banner and
      Hike on in view) it steps aside, and it never shows
      when the whole page fits on screen. Same pill style as
-     the start screen's scroll-down hint (Revision 80). */
+     the start screen's scroll-down hint (Revision 80).
+     Revision 100: the same pill now serves every overlay
+     card, not just the journal — see updateJournalHint. */
   .journal-scroll-hint{
     position:fixed; left:50%; transform:translateX(-50%); z-index:6;
     bottom:calc(12px + var(--safe-bottom, 0px));
@@ -4288,9 +4290,10 @@ window.TrailView = (function(){
             </div>
             <div class="fine" id="ov-fine">Drag the joystick, swipe the trail, or use the arrow keys</div>
           </div>
-          <!-- Revision 97: pinned scroll hint for the journal
-               screen — JS shows it only while a journal page
-               still hides content below the fold -->
+          <!-- Revision 97: pinned scroll hint, first for the
+               journal screen; Revision 100: every overlay card
+               — JS shows it only while the open card still
+               hides content below the fold -->
           <button class="journal-scroll-hint" id="ov-scroll-hint" type="button" hidden>Scroll up for more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></button>
         </div>
       </div>
@@ -4453,7 +4456,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 98</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 100</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4462,7 +4465,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 99;
+var GAME_REVISION = 100;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -12588,37 +12591,63 @@ function showOverlay(mode){
     $("ov-best").textContent=fmt(G.best);
     $("ov-level").textContent=G.level+" / "+THEMES.length;
   }
+  /* Revision 100: every card opens at the very top. The
+     overlay keeps whatever scroll position the last card
+     left behind, so a long card could open scrolled partway
+     down — its photo, title and first lines already
+     off-screen, with nothing saying they were up there.
+     Both scrollers reset here: the overlay itself on the
+     full journal/summit screens, the card inside it on the
+     rest. */
+  ov.scrollTop=0;
+  var ovCardReset=ov.querySelector(".card");
+  if(ovCardReset) ovCardReset.scrollTop=0;
   ov.dataset.mode=mode;
   updateJournalHint();
 }
 function hideOverlay(){ $("overlay").hidden=true; syncCardUp(); }
 
-/* Revision 97: the journal scroll hint. A finished section's
-   journal page can run past the bottom of the screen — story,
-   photo, Ramdino's check-in, the save banner and the Hike on
-   button — and open with the next step out of sight and
-   nothing saying there is more. While a journal page still
-   hides content below the fold, the pinned pill at the
-   bottom edge says to scroll up for more; once the player
-   reaches the bottom it steps aside, and when the whole
-   page fits on screen it never shows at all. The journal
-   overlay itself is the scroller (full mode), so its own
-   scroll and the photos loading in are what move the line. */
+/* Revision 97 gave the journal page this scroll hint;
+   Revision 100 extends it to every overlay card. Any long
+   card — journal, summit, game over, menu, pause — can run
+   past the bottom of the screen: story, photo, Ramdino's
+   announcement, the save banner and the next button — and
+   open with the next step out of sight and nothing saying
+   there is more. While a card still hides content below
+   the fold, the pinned pill at the bottom edge says to
+   scroll up for more; once the player reaches the bottom
+   it steps aside, and when the whole card fits on screen
+   it never shows at all. Two scrollers take turns by mode:
+   the overlay itself on the full journal/summit screens,
+   the card inside it on the rest — whichever one is
+   scrolling is the one measured, listened to, reset when a
+   card opens (in showOverlay), and nudged a screenful by a
+   tap on the pill. Photos loading in can grow a card after
+   it opens, so their loads re-check the line too. */
+function overlayScroller(){
+  var ov=$("overlay");
+  if(ov.classList.contains("full")) return ov;
+  return ov.querySelector(".card") || ov;
+}
 function updateJournalHint(){
   var ov=$("overlay"), hint=$("ov-scroll-hint");
   if(!hint) return;
-  var moreBelow = !ov.hidden && ov.dataset.mode==="journal"
-    && (ov.scrollHeight-ov.clientHeight-ov.scrollTop)>24;
+  var sc=overlayScroller();
+  var moreBelow = !ov.hidden && !!sc
+    && (sc.scrollHeight-sc.clientHeight-sc.scrollTop)>24;
   hint.hidden=!moreBelow;
 }
 $("overlay").addEventListener("scroll",updateJournalHint,{passive:true});
 $("overlay").addEventListener("load",updateJournalHint,true);
+var ovCardEl=$("overlay").querySelector(".card");
+if(ovCardEl) ovCardEl.addEventListener("scroll",updateJournalHint,{passive:true});
 window.addEventListener("resize",updateJournalHint);
 onTap($("ov-scroll-hint"),function(){
-  var ov=$("overlay");
-  var step=Math.max(160,ov.clientHeight-90);
-  if(ov.scrollBy) ov.scrollBy({top:step,behavior:reduced?"auto":"smooth"});
-  else ov.scrollTop+=step;
+  var sc=overlayScroller();
+  if(!sc) return;
+  var step=Math.max(160,sc.clientHeight-90);
+  if(sc.scrollBy) sc.scrollBy({top:step,behavior:reduced?"auto":"smooth"});
+  else sc.scrollTop+=step;
 });
 
 /* the card's second button, and the ask-once-more before
@@ -14118,35 +14147,75 @@ try{
     }
   } catch(e){}
 
-  /* ---------- auto-post at the end of a run ---------- */
-  function addGameOverNote(){
+  /* ---------- auto-post the moment a run ends (v2) ---------- */
+  var lbAutoBusy = false;
+  function lbAutoKey(score, section){ return "auto|" + score + "|" + section; }
+  function lbSetNote(text){
     try {
-      if (document.getElementById("lb-ov-note")) return;
       var overlay = document.getElementById("overlay");
       if (!overlay) return;
-      var card = overlay.querySelector(".card") || overlay;
-      var note = document.createElement("div");
-      note.className = "lb-ov-note";
-      note.id = "lb-ov-note";
-      note.textContent = "Want this score on the Live Leaderboard? Add your name there.";
-      card.appendChild(note);
+      var note = document.getElementById("lb-ov-note");
+      if (!note) {
+        var card = overlay.querySelector(".card") || overlay;
+        note = document.createElement("div");
+        note.className = "lb-ov-note";
+        note.id = "lb-ov-note";
+        card.appendChild(note);
+      }
+      note.textContent = text;
     } catch(e){}
   }
-  var lbCheckTimer = null;
+  function addGameOverNote(){
+    lbSetNote("Your score posts itself to the Live Leaderboard \u2014 it just needs your trail name in the box above.");
+  }
+  function lbReadRunEnd(){
+    var overlay = document.getElementById("overlay");
+    if (!overlay || overlay.hidden) return null;
+    var fin = document.getElementById("ov-final");
+    var entry = document.getElementById("ov-score-entry");
+    if (!fin || fin.hidden || !entry || entry.hidden) return null;
+    var scoreEl = document.getElementById("ov-score");
+    var levelEl = document.getElementById("ov-level");
+    if (!scoreEl || !levelEl) return null;
+    var sm = String(scoreEl.textContent || "").replace(/,/g, "").match(/\d+/);
+    var lm = String(levelEl.textContent || "").match(/\d+/);
+    var score = sm ? parseInt(sm[0], 10) : 0;
+    var level = lm ? parseInt(lm[0], 10) : null;
+    if (!isFinite(score) || score <= 0) return null;
+    if (!isFinite(level) || level < 1 || level > 10) level = null;
+    return { score: score, level: level };
+  }
+  function lbRunName(){
+    var el = document.getElementById("ov-name");
+    var v = el && el.value ? String(el.value).trim().slice(0, 24) : "";
+    if (v) { lsSet(NAME_KEY, v); return v; }
+    return getName();
+  }
   function lbMaybeAutoPost(){
     try {
-      var overlay = document.getElementById("overlay");
-      if (!overlay || overlay.hidden) return;
-      var newest = newestEntry();
-      if (!newest || !newest.at) return;
-      if (Date.now() - newest.at > FRESH_MS) return; /* not a just-ended run */
-      if (postedKeys().indexOf(entryKey(newest)) !== -1) return;
-      var name = getName();
+      if (lbAutoBusy) return;
+      var run = lbReadRunEnd();
+      if (!run) return;
+      var key = lbAutoKey(run.score, run.level || 0);
+      if (postedKeys().indexOf(key) !== -1) {
+        lbSetNote("\u2713 This score is on the Live Leaderboard.");
+        return;
+      }
+      var name = lbRunName();
       if (!name) { addGameOverNote(); return; }
-      postScore(name, newest)
-        .then(function(){ markPosted(newest); })
-        .catch(function(){ /* silent: never surface an error to the player */ });
-    } catch(e){}
+      lbAutoBusy = true;
+      var entry = { score: run.score, level: run.level, at: Date.now() };
+      postScore(name, entry)
+        .then(function(){
+          var keys = postedKeys();
+          keys.push(key);
+          if (keys.length > 60) keys = keys.slice(keys.length - 60);
+          lsSet(POSTED_KEY, JSON.stringify(keys));
+          lbSetNote("\u2713 This score is on the Live Leaderboard.");
+        })
+        .catch(function(){ /* silent: never surface an error to the player */ })
+        .then(function(){ lbAutoBusy = false; });
+    } catch(e){ lbAutoBusy = false; }
   }
   function lbScheduleCheck(){
     if (lbCheckTimer) return;
