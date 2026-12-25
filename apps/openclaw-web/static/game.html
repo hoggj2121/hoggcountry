@@ -684,6 +684,30 @@ window.TrailView = (function(){
     background:linear-gradient(180deg, rgba(30,155,255,.42), rgba(255,138,92,.5));
   }
   .overlay[hidden]{ display:none; }
+  /* Revision 104: the trail-name card — the game's own card
+     style, floated over the splash once the intro finishes */
+  .name-card-overlay{
+    position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:16px;
+    background:linear-gradient(180deg, rgba(30,155,255,.42), rgba(255,138,92,.5));
+  }
+  .name-card-overlay[hidden]{ display:none; }
+  .name-card-overlay .card h2{
+    font-family:"Alfa Slab One", serif; font-weight:400; margin:6px 0 2px;
+    font-size:clamp(24px,6vw,34px); line-height:1.05; color:var(--navy);
+    text-shadow:0 3px 0 rgba(255,209,102,.85);
+  }
+  #nc-name{
+    width:100%; margin-top:14px; min-height:50px; padding:10px 14px; border-radius:12px;
+    border:2px solid var(--sky); background:#ffffff; color:var(--navy);
+    font-family:"Barlow",sans-serif; font-size:17px; font-weight:700; text-align:center;
+  }
+  #nc-name::placeholder{ color:#7aa3b8; font-weight:600; }
+  #nc-name:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  .nc-skip{
+    margin-top:10px; padding:8px 14px; background:none; border:0; cursor:pointer;
+    font-family:"Barlow",sans-serif; font-size:13.5px; font-weight:700;
+    color:var(--muted); text-decoration:underline;
+  }
   .card{
     width:min(420px,100%); text-align:center; color:var(--ink);
     background:linear-gradient(180deg,#e8f7ff 0%,#ffffff 34%,#fff7e0 100%);
@@ -4281,7 +4305,17 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 103</span> · Merry Christmas</footer>
+  <div class="name-card-overlay" id="name-card" hidden>
+    <div class="card">
+      <div class="mile">White Blaze Run · Springer to Katahdin</div>
+      <h2>What's your trail name?</h2>
+      <input id="nc-name" type="text" maxlength="24" placeholder="Your trail name" autocomplete="off" autocapitalize="words" />
+      <button class="bigbtn" id="nc-start" type="button">Start hiking</button>
+      <div><button class="nc-skip" id="nc-skip" type="button">Just play</button></div>
+    </div>
+  </div>
+
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 104</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4290,7 +4324,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 103;
+var GAME_REVISION = 104;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -9006,6 +9040,7 @@ var G = {
   theme:THEMES[0], maze:MAZES[0],
   blazes:new Set(), sprays:new Set(), total:0, eaten:0,
   player:null, critters:[], companions:[], trailHistory:[],
+  pairing:{ mode:"solo", defId:null, name:"" }, buddy:null,
   guests:[], guestT:0, guestVisits:0, guestUsed:{},
   guestBoostT:0, guestBoostMax:1, guestBoostMul:1, guestBoostLabel:null, sparkT:0,
   emilySave:false, graceT:0, rootT:0, cookieT:0,
@@ -9109,10 +9144,16 @@ function resetPositions(fresh){
      the tramily — they just line up behind you again. */
   G.trailHistory=[];
   G.rootT=0; G.graceT=0; G.guestBoostT=0; G.guestBoostMul=1; G.sparkT=0;
+  /* Revision 104: the named companion takes the first slot
+     behind the player; everybody else lines up one slot
+     further back when a buddy is on the board */
+  G.buddy = (G.pairing && (G.pairing.mode==="lead"||G.pairing.mode==="follow"))
+    ? { x:9.78, y:15, dir:DIRS.left, phase:0, moving:false } : null;
+  var buddySlot = G.buddy?1:0;
   followers().forEach(function(comp,i){
-    comp.x=9+(i+1)*.78; comp.y=15; comp.dir=DIRS.left; comp.moving=false;
+    comp.x=9+(i+1+buddySlot)*.78; comp.y=15; comp.dir=DIRS.left; comp.moving=false;
   });
-  var lineN=followers().length;
+  var lineN=followers().length+buddySlot;
   G.guests.forEach(function(g){
     if(g.state==="following"){
       lineN++;
@@ -9184,7 +9225,12 @@ function companionSpot(want, taken){
 function spawnCompanions(){
   var wants=[{x:3,y:3},{x:15,y:3},{x:3,y:17},{x:15,y:17},{x:9,y:4},{x:5,y:12},{x:13,y:12}];
   var taken=[];
-  G.companions=tramilyForLevel(G.level).map(function(def,i){
+  var spawnDefs=tramilyForLevel(G.level);
+  /* Revision 104: a tramily leader is already on the board
+     up front — no second copy of the same person */
+  if(G.pairing && G.pairing.mode==="lead" && G.pairing.defId)
+    spawnDefs=spawnDefs.filter(function(d){ return d.id!==G.pairing.defId; });
+  G.companions=spawnDefs.map(function(def,i){
     if(def.id==="freshground"){
       /* Fresh Ground doesn't park anymore — he runs the
          Leapfrog Café van back and forth through the
@@ -9304,8 +9350,9 @@ function updateCompanions(dt){
   /* single file, the way a bubble actually hikes: everybody
      walks the exact tread Hogg Country just walked */
   var line=followers();
+  var buddySlot=G.buddy?1:0;
   line.forEach(function(comp,i){
-    var back=(i+1)*9;                    /* history points, ~.78 tile apart */
+    var back=(i+1+buddySlot)*9;          /* history points, ~.78 tile apart */
     var target=G.trailHistory[Math.max(0,G.trailHistory.length-1-back)];
     if(!target){ comp.moving=false; return; }
     var dx=target.x-comp.x, dy=target.y-comp.y;
@@ -9319,6 +9366,28 @@ function updateCompanions(dt){
       comp.phase+=dt*12;
     } else comp.moving=false;
   });
+}
+
+/* ---------- the Revision 104 buddy ----------
+   The named companion: purely decorative. They walk the
+   tread right behind the player (or, when a tramily name
+   leads, Hogg Country walks it behind the leader) — they
+   collect nothing, can't be caught, and change nothing. */
+function updateBuddy(dt){
+  var b=G.buddy;
+  if(!b) return;
+  var target=G.trailHistory[Math.max(0,G.trailHistory.length-1-9)];
+  if(!target){ b.moving=false; b.phase+=dt*2.2; return; }
+  var dx=target.x-b.x, dy=target.y-b.y;
+  var d=Math.hypot(dx,dy), step=8.5*dt;
+  if(d>.012){
+    var k=Math.min(1,step/d);
+    b.x+=dx*k; b.y+=dy*k;
+    b.moving=d>.05;
+    if(Math.abs(dx)>Math.abs(dy)) b.dir=dx>0?DIRS.right:DIRS.left;
+    else b.dir=dy>0?DIRS.down:DIRS.up;
+    b.phase+=dt*12;
+  } else { b.moving=false; b.phase+=dt*2.2; }
 }
 
 /* ---------- guest hikers ----------
@@ -9453,7 +9522,7 @@ function updateGuests(dt){
       g.followT-=dt;
       if(g.followT<=0){ guestHikesOn(g); return; }
     }
-    var back=(followers().length+following.indexOf(g)+1)*9;
+    var back=(followers().length+(G.buddy?1:0)+following.indexOf(g)+1)*9;
     var target=G.trailHistory[Math.max(0,G.trailHistory.length-1-back)];
     if(!target){ g.moving=false; g.phase+=dt*2.2; return; }
     var dx=target.x-g.x, dy=target.y-g.y;
@@ -10252,6 +10321,7 @@ function drawFrame(){
   });
   G.wildlife.forEach(function(w){ if(!(w.seen && w.leaveT>1)) cast.push({y:w.y,wild:w}); });
   G.guests.forEach(function(g){ cast.push({y:g.y,guest:g}); });
+  if(G.buddy) cast.push({y:G.buddy.y,buddy:true});
   if(G.pony && G.rideT<=0) cast.push({y:G.pony.y,pony:true});
   if(G.player && G.state!=="levelclear") cast.push({y:G.player.y,player:true});
   if(G.state==="levelclear" && G.player) cast.push({y:G.player.y,player:true,celebrate:true});
@@ -10422,6 +10492,21 @@ function drawFrame(){
       c.restore();
       return;
     }
+    if(item.buddy){
+      /* Revision 104: the companion, drawn plain — no name
+         pill, no photo circle. Leading runs put Hogg Country
+         here; everybody else gets a regular hiker figure. */
+      var bd=G.buddy;
+      c.save();
+      c.translate((bd.x+.5)*T,(bd.y+.5)*T);
+      c.scale(T/32*1.14,T/32*1.14);
+      if(G.pairing && G.pairing.mode==="lead")
+        drawHiker(c,{ phase:bd.phase, dir:bd.dir, moving:bd.moving });
+      else
+        drawTramily(c,BUDDY_DEF,{ phase:bd.phase, dir:bd.dir, moving:bd.moving });
+      c.restore();
+      return;
+    }
     if(item.player){
       var p=G.player;
       c.save();
@@ -10467,14 +10552,25 @@ function drawFrame(){
         c.save();
         c.translate(-1,-19-Math.abs(Math.cos(p.phase))*2);
         c.scale(.98,.98);
-        drawHiker(c,{ phase:p.phase*.6, dir:(p.face||1)>0?DIRS.right:DIRS.left, moving:false });
+        if(G.pairing && G.pairing.mode==="lead")
+          drawTramily(c,tramilyDef(G.pairing.defId),{ phase:p.phase*.6, dir:(p.face||1)>0?DIRS.right:DIRS.left, moving:false });
+        else
+          drawHiker(c,{ phase:p.phase*.6, dir:(p.face||1)>0?DIRS.right:DIRS.left, moving:false });
         c.restore();
+      } else if(G.pairing && G.pairing.mode==="lead"){
+        drawTramily(c,tramilyDef(G.pairing.defId),{ phase: item.celebrate? G.time*14 : p.phase,
+                      dir: item.celebrate? DIRS.right : p.dir,
+                      moving: item.celebrate? true : (p.moving||G.state==="menu") });
       } else {
         drawHiker(c,{ phase: item.celebrate? G.time*14 : p.phase,
                       dir: item.celebrate? DIRS.right : p.dir,
                       moving: item.celebrate? true : (p.moving||G.state==="menu") });
       }
       c.restore();
+      if(G.pairing && G.pairing.mode==="lead"){
+        /* the leader's real photo rides just over their head */
+        csPhotoBubble(c, G.pairing.defId, (p.x+.5)*T, (p.y+.5)*T - T*1.28, T*0.42);
+      }
       if(G.emilySave && G.state==="playing"){
         c.save();
         c.translate((p.x+.5)*T,(p.y+.5)*T-T*1.12+Math.sin(G.time*3)*T*.05);
@@ -12596,7 +12692,7 @@ function update(dt){
   if(G.state==="menu"||G.state==="gameover"){
     if(G.player) G.player.phase+=dt*7;
     G.critters.forEach(function(cr){ cr.phase+=dt*6; });
-    updateCompanions(dt); updateWildlife(dt); updateGuests(dt);
+    updateCompanions(dt); updateBuddy(dt); updateWildlife(dt); updateGuests(dt);
     return;
   }
   if(G.state==="paused") return;
@@ -12605,7 +12701,7 @@ function update(dt){
   if(G.state==="ready"){
     G.stateT+=dt;
     G.critters.forEach(function(cr){ cr.phase+=dt*6; });
-    updateCompanions(dt);
+    updateCompanions(dt); updateBuddy(dt);
     if(G.stateT>1.45){ G.state="playing"; hideBanner(); }
     return;
   }
@@ -12703,6 +12799,7 @@ function update(dt){
   updatePlayer(dt);
   if(G.state!=="playing") return;          /* level may have just cleared */
   updateCompanions(dt);
+  updateBuddy(dt);
   updateGuests(dt);
   G.critters.forEach(function(cr){ updateCritter(cr,dt); });
   checkCollisions();
@@ -13430,6 +13527,157 @@ function loop(now){
     if(G.state!=="cutscene") drawFrame();
   }catch(err){ /* next frame, keep hiking */ }
 }
+  /* ============================================================
+   Revision 104 — the trail-name ask.
+   Right after the intro, the game asks "What's your trail
+   name?" A tramily name — matched loose: case, punctuation,
+   a letter or two of spelling, and the other names they go
+   by all forgiven — puts that hiker out front leading, with
+   Hogg Country right there with them as the companion. Any
+   other name hikes along behind Hogg Country, who leads.
+   The name also prefills the scoreboard at run's end, and
+   every named run start announces itself on a plain DOM
+   event — this page phones nothing home, ever.
+   ============================================================ */
+var currentTrailName="";
+var TRAIL_NAME_KEY="hogg-country-trail-name-v1";
+var TRAIL_MASTER=[
+  { alias:"looking glass", id:"lookingglass", display:"Looking Glass", pron:"her" },
+  { alias:"cadence", id:"cadence", display:"Cadence", pron:"him" },
+  { alias:"cadance", id:"cadence", display:"Cadence", pron:"him" },
+  { alias:"manzo", id:"manzo", display:"Manzo", pron:"him" },
+  { alias:"chris", id:"chris", display:"Chris", pron:"him" },
+  { alias:"groot", id:"groot", display:"Groot", pron:"him" },
+  { alias:"crocodile hunter", id:"croc", display:"Crocodile Hunter", pron:"him" },
+  { alias:"croc", id:"croc", display:"Crocodile Hunter", pron:"him" },
+  { alias:"baconator", id:"croc", display:"Crocodile Hunter", pron:"him" },
+  { alias:"jelly", id:"jelly", display:"Jelly", pron:"him" },
+  { alias:"sweet emily", id:"emily", display:"Sweet Emily", pron:"her" },
+  { alias:"emily", id:"emily", display:"Sweet Emily", pron:"her" }
+];
+var TRAIL_SELF=["hogg country","hoggster"];
+/* a plain neutral hiker for anybody not on the master list */
+var BUDDY_DEF={ id:"buddy", name:"Trail buddy", label:"Trail buddy", tint:"#e2e8f0",
+  look:{ skin:"#e8b48c", skinD:"#d29a6e", shirt:"#75808a", shirtD:"#626b73",
+         pack:"#8a6f4d", packD:"#755d3f", pad:"#b8b0a0", pants:"#4c565e",
+         hair:"#4a3a28", hairStyle:"short", hat:"cap", hatColor:"#5b6670", prop:null } };
+function normalizeTrailName(raw){
+  return String(raw==null?"":raw).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
+function trailLevenshtein(a,b){
+  var m=a.length, n=b.length, i, j;
+  if(!m) return n; if(!n) return m;
+  var prev=[], cur=[], tmp;
+  for(j=0;j<=n;j++) prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur[0]=i;
+    for(j=1;j<=n;j++)
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+    tmp=prev; prev=cur; cur=tmp;
+  }
+  return prev[n];
+}
+function matchTrailName(raw){
+  var norm=normalizeTrailName(raw);
+  if(!norm) return { kind:"none" };
+  var i, m;
+  for(i=0;i<TRAIL_MASTER.length;i++){
+    m=TRAIL_MASTER[i];
+    if(norm===m.alias) return { kind:"master", id:m.id, display:m.display, pron:m.pron };
+  }
+  if(TRAIL_SELF.indexOf(norm)>=0) return { kind:"self" };
+  /* close spellings count too — a letter or two off a
+     tramily name is still that hiker; the master list only,
+     never the self names */
+  var flat=norm.replace(/ /g,""), best=null, bestD=Infinity;
+  for(i=0;i<TRAIL_MASTER.length;i++){
+    m=TRAIL_MASTER[i];
+    var af=m.alias.replace(/ /g,"");
+    var d=trailLevenshtein(flat,af);
+    var lim=af.length>=7?2:1;
+    if(d<=lim && d<bestD){ bestD=d; best=m; }
+  }
+  if(best) return { kind:"master", id:best.id, display:best.display, pron:best.pron };
+  return { kind:"named" };
+}
+function applyTrailName(name){
+  var m=matchTrailName(name||"");
+  if(m.kind==="master")
+    G.pairing={ mode:"lead", defId:m.id, name:name, display:m.display, pron:m.pron };
+  else if(m.kind==="self")
+    G.pairing={ mode:"self", defId:null, name:name };
+  else if(m.kind==="named")
+    G.pairing={ mode:"follow", defId:null, name:name };
+  else
+    G.pairing={ mode:"solo", defId:null, name:"" };
+  if(name) lastTrailName=name;
+  return G.pairing;
+}
+function postPairingLine(){
+  if(!G.pairing) return;
+  if(G.pairing.mode==="lead")
+    showTrailNotice(G.pairing.display+"'s leading \u2014 Hogg Country's with "+G.pairing.pron);
+  else if(G.pairing.mode==="follow")
+    showTrailNotice("You're leading \u2014 "+G.pairing.name+"'s hiking with you.");
+}
+/* Every run start runs the current name through first, so
+   the pairing and the companion exist before setupLevel /
+   resetPositions run inside the original — then a named
+   start fires its one DOM check-in event. */
+var runStartDepth=0;
+function wrapRunStart(orig){
+  return function(){
+    if(runStartDepth>0) return orig.apply(null,arguments);
+    runStartDepth++;
+    try{
+      applyTrailName(currentTrailName);
+      var out=orig.apply(null,arguments);
+      if(currentTrailName){
+        window.__hoggTrailName=currentTrailName;
+        window.dispatchEvent(new CustomEvent("hogg:runstart",{ detail:{ name:currentTrailName } }));
+      }
+      postPairingLine();
+      return out;
+    } finally { runStartDepth--; }
+  };
+}
+startGame=wrapRunStart(startGame);
+continueGame=wrapRunStart(continueGame);
+
+/* the name card: once per page load, the moment the intro
+   hands over, with the splash up underneath */
+(function(){
+  var card=$("name-card"), input=$("nc-name");
+  if(!card||!input) return;
+  try{
+    var saved=localStorage.getItem(TRAIL_NAME_KEY);
+    if(saved) input.value=saved;
+  }catch(e){}
+  /* typing here is not steering — game keys stay out */
+  card.addEventListener("keydown",function(e){ e.stopPropagation(); });
+  function beginFromCard(name){
+    currentTrailName=name;
+    card.hidden=true;
+    Sound.init();
+    if(checkpoint) continueGame(); else startGame();
+    lockForPlay();
+  }
+  onTap($("nc-start"),function(){
+    var name=input.value.trim().slice(0,24);
+    if(name){
+      try{ localStorage.setItem(TRAIL_NAME_KEY,name); }catch(e){}
+    }
+    beginFromCard(name);
+  });
+  onTap($("nc-skip"),function(){ beginFromCard(""); });
+  var poll=setInterval(function(){
+    if(window.__introDone){
+      clearInterval(poll);
+      card.hidden=false;
+    }
+  },250);
+})();
+
 requestAnimationFrame(loop);
 </script>
 <script>
@@ -13846,6 +14094,64 @@ try{
         characterData: true
       });
     }
+  } catch(e){}
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* Player check-in log (v3) — server-injected, hoggcountry.com only.
+     The game itself carries no network code: when a run starts with a
+     trail name it sets window.__hoggTrailName and dispatches a
+     "hogg:runstart" CustomEvent. This snippet listens for that event
+     (with a DOM watchdog in case the event was missed) and records
+     one check-in per run start at /game/players. Failures are silent:
+     a missed check-in never interrupts a hike. */
+  var host = "";
+  try { host = location.hostname || ""; } catch(e){}
+  if (host !== "hoggcountry.com" && host !== "www.hoggcountry.com") return;
+  var API = "/game/players";
+  var lastPost = { name: "", at: 0 };
+
+  function tryCheckIn(raw){
+    try {
+      var name = String(raw || "").trim().slice(0, 24);
+      if (!name) return;
+      var now = Date.now();
+      if (lastPost.name === name && now - lastPost.at < 60000) return;
+      lastPost = { name: name, at: now };
+      fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name })
+      }).catch(function(){ /* silent by design */ });
+    } catch(e){ /* silent by design */ }
+  }
+
+  window.addEventListener("hogg:runstart", function(ev){
+    var n = (ev && ev.detail && ev.detail.name) || window.__hoggTrailName || "";
+    tryCheckIn(n);
+  });
+
+  /* Watchdog: if the event was missed but a run is under way with a
+     trail name set, a card hiding (splash or run-end overlay) is the
+     visible sign a run just started — check in then. The 60-second
+     dedupe above keeps this to one post per run start. */
+  function watchEl(el){
+    if (!el || typeof MutationObserver === "undefined") return;
+    var wasHidden = el.hidden || el.style.display === "none";
+    var obs = new MutationObserver(function(){
+      var isHidden = el.hidden || el.style.display === "none";
+      if (wasHidden === false && isHidden === true && window.__hoggTrailName) {
+        tryCheckIn(window.__hoggTrailName);
+      }
+      wasHidden = isHidden;
+    });
+    obs.observe(el, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+  }
+  try {
+    watchEl(document.getElementById("splash"));
+    watchEl(document.getElementById("overlay"));
   } catch(e){}
 })();
 </script>
