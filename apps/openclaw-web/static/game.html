@@ -2361,25 +2361,54 @@ window.TrailView = (function(){
       #introOverlay .iv-pony .iv-tail { transform-box: fill-box; transform-origin: 50% 0%; animation: swish 1.1s ease-in-out infinite alternate; }
       @keyframes swish { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 
-      /* terrain overlays (inside the tilting world) + cold tint + snowfall */
-      #introOverlay .iv-rockground, #introOverlay .iv-snowground {
+      /* terrain overlays (inside the tilting world) + weather tints.
+         Revision 94, from Jimmy's own hike: the snow belongs in
+         GEORGIA, where he started in February — and only LIGHT
+         snow there — while MAINE has no snow at all: the Katahdin
+         climb is RAIN over green/gold early-September ground. */
+      #introOverlay .iv-rockground, #introOverlay .iv-lightsnowground, #introOverlay .iv-wetground {
         position: absolute; left: 0; bottom: 0; width: 100%; height: 31%; z-index: 4;
         opacity: 0; transition: opacity .8s ease; pointer-events: none;
       }
       #introOverlay .iv-stage.rocky .iv-rockground { opacity: 1; }
-      #introOverlay .iv-stage.snow .iv-snowground { opacity: 1; }
+      #introOverlay .iv-stage.lightsnow .iv-lightsnowground { opacity: 1; }
+      #introOverlay .iv-stage.wet .iv-wetground { opacity: 1; }
+      /* a light dusting settles on the Georgia trees too */
+      #introOverlay .iv-stage.lightsnow .iv-tree { filter: brightness(1.12) drop-shadow(0 -.3cqw 0 rgba(255,255,255,.8)); }
       #introOverlay .iv-coldtint {
         position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .8s;
         background: linear-gradient(rgba(130,175,235,.20), rgba(130,175,235,.04) 60%);
       }
-      #introOverlay .iv-stage.snow .iv-coldtint { opacity: 1; }
+      /* Georgia's cold tint stays faint — light snow, not a storm */
+      #introOverlay .iv-stage.lightsnow .iv-coldtint { opacity: .5; }
+      /* the gray wet look that hangs over the Maine climb */
+      #introOverlay .iv-wettint {
+        position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .8s;
+        background: linear-gradient(rgba(88,104,124,.30), rgba(88,104,124,.10) 60%);
+      }
+      #introOverlay .iv-stage.raining .iv-wettint { opacity: 1; }
       #introOverlay .iv-snowfall { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .8s; overflow: hidden; }
-      #introOverlay .iv-stage.snowing .iv-snowfall { opacity: 1; }
+      /* Georgia's fall is a light one — the layer never reaches
+         full strength the way the old Maine snow did */
+      #introOverlay .iv-stage.lightsnowing .iv-snowfall { opacity: .55; }
       #introOverlay .iv-snowfall i {
         position: absolute; top: -6%; display: block; background: #ffffff; border-radius: 50%;
         border: 1px solid rgba(140,190,235,.65);
         box-shadow: 0 0 7px rgba(255,255,255,.95), 0 0 2px rgba(255,255,255,1);
         animation: fall linear infinite;
+      }
+      /* rain on the Katahdin climb: light slanted streaks */
+      #introOverlay .iv-rainfall { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .8s; overflow: hidden; }
+      #introOverlay .iv-stage.raining .iv-rainfall { opacity: 1; }
+      #introOverlay .iv-rainfall i {
+        position: absolute; top: -8%; display: block; width: max(1.5px, .22cqw); height: 3.4cqw;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(168,196,228,0), rgba(168,196,228,.85) 55%, rgba(120,152,196,.0));
+        animation: rainFall linear infinite;
+      }
+      @keyframes rainFall {
+        0%   { transform: translate3d(0, -4cqw, 0) rotate(12deg); }
+        100% { transform: translate3d(-3.2cqw, 64cqw, 0) rotate(12deg); }
       }
       /* flakes travel the full height of the stage (56.25cqw) with a
          side-to-side sway, sized in cqw by the builder script so they
@@ -2436,7 +2465,7 @@ window.TrailView = (function(){
 
       /* moose stands on the RIGHT: at phone width Ramdino's bubble
          owns the top-left, and the moose's antlers and head stay
-         fully clear of it over there, in front of the snow */
+         fully clear of it over there, in front of the rain */
       #introOverlay .iv-moose { right: 3%; bottom: 11.5%; width: 37%; z-index: 8;
         transform: translateX(30%); transition: opacity .5s, transform .6s; }
       #introOverlay .iv-moose.on { opacity: 1; transform: translateX(0); }
@@ -2548,7 +2577,7 @@ window.TrailView = (function(){
       }
 
       @media (prefers-reduced-motion: reduce) {
-        #introOverlay .iv-hogg img, #introOverlay .iv-cloud, #introOverlay .iv-pickups .iv-pk, #introOverlay .iv-snowfall i, #introOverlay .iv-legA, #introOverlay .iv-legB, #introOverlay .iv-armS { animation: none !important; }
+        #introOverlay .iv-hogg img, #introOverlay .iv-cloud, #introOverlay .iv-pickups .iv-pk, #introOverlay .iv-snowfall i, #introOverlay .iv-rainfall i, #introOverlay .iv-legA, #introOverlay .iv-legB, #introOverlay .iv-armS { animation: none !important; }
         #introOverlay .iv-strip { animation-duration: 90s; }
       }
     
@@ -2584,6 +2613,7 @@ window.TrailView = (function(){
 <div class="iv-stage" id="ivStage" role="img" aria-label="Animated cartoon preview: Hogg Country hikes the Appalachian Trail from Springer Mountain to Mount Katahdin while Ramdino announces the game.">
         <div class="iv-sun"></div>
         <div class="iv-coldtint" aria-hidden="true"></div>
+        <div class="iv-wettint" aria-hidden="true"></div>
         <svg class="iv-cloud iv-c1" style="top:7%; left:-12%; width:15%;" viewBox="0 0 200 80" aria-hidden="true"><g fill="#ffffff"><ellipse cx="55" cy="52" rx="48" ry="22"/><ellipse cx="105" cy="40" rx="42" ry="26"/><ellipse cx="148" cy="54" rx="40" ry="19"/></g></svg>
         <svg class="iv-cloud iv-c2" style="top:16%; left:-12%; width:11%;" viewBox="0 0 200 80" aria-hidden="true"><g fill="#ffffff"><ellipse cx="55" cy="52" rx="48" ry="22"/><ellipse cx="105" cy="40" rx="42" ry="26"/><ellipse cx="148" cy="54" rx="40" ry="19"/></g></svg>
         <svg class="iv-cloud iv-c3" style="top:3%; left:-12%; width:9%;" viewBox="0 0 200 80" aria-hidden="true"><g fill="#ffffff"><ellipse cx="55" cy="52" rx="48" ry="22"/><ellipse cx="105" cy="40" rx="42" ry="26"/><ellipse cx="148" cy="54" rx="40" ry="19"/></g></svg>
@@ -2626,15 +2656,33 @@ window.TrailView = (function(){
               <polygon points="1180,86 1214,68 1246,88 1232,102 1194,102"/>
             </g>
           </svg>
-          <!-- snow ground for the Maine woods (shown by stage class) -->
-          <svg class="iv-snowground" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,26 C240,8 480,34 760,20 C1040,6 1260,30 1440,16 L1440,200 L0,200 Z" fill="#ffffff"/>
-            <path d="M0,60 C260,40 520,72 800,54 C1080,36 1280,64 1440,48 L1440,200 L0,200 Z" fill="#e9f3fa"/>
-            <g fill="#ffffff">
-              <ellipse cx="240" cy="120" rx="120" ry="16"/><ellipse cx="700" cy="140" rx="140" ry="18"/><ellipse cx="1150" cy="122" rx="120" ry="15"/>
+          <!-- light snow dusting for the Georgia start (shown by
+               stage class): patchy and thin over the green ground —
+               a February dusting, never a full white blanket -->
+          <svg class="iv-lightsnowground" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,26 C240,8 480,34 760,20 C1040,6 1260,30 1440,16 L1440,52 C1260,64 1040,38 760,52 C480,66 240,40 0,58 Z" fill="#ffffff" opacity=".5"/>
+            <g fill="#ffffff" opacity=".55">
+              <ellipse cx="240" cy="118" rx="90" ry="10"/><ellipse cx="700" cy="138" rx="100" ry="11"/><ellipse cx="1150" cy="120" rx="90" ry="9"/>
             </g>
-            <g fill="#d7e9f5" opacity=".7">
-              <ellipse cx="480" cy="168" rx="90" ry="12"/><ellipse cx="980" cy="172" rx="100" ry="12"/>
+            <g fill="#ffffff" opacity=".35">
+              <ellipse cx="480" cy="166" rx="70" ry="8"/><ellipse cx="980" cy="170" rx="80" ry="8"/><ellipse cx="130" cy="150" rx="55" ry="7"/><ellipse cx="1330" cy="152" rx="60" ry="7"/>
+            </g>
+          </svg>
+          <!-- wet early-September ground for the Maine woods and the
+               Katahdin climb (shown by stage class): green and gold
+               under a dark wet sheen — rain, and no snow anywhere -->
+          <svg class="iv-wetground" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,26 C240,8 480,34 760,20 C1040,6 1260,30 1440,16 L1440,200 L0,200 Z" fill="#6d9a4a"/>
+            <path d="M0,60 C260,40 520,72 800,54 C1080,36 1280,64 1440,48 L1440,200 L0,200 Z" fill="#59853c"/>
+            <g fill="#c9a227" opacity=".45">
+              <ellipse cx="240" cy="120" rx="110" ry="13"/><ellipse cx="760" cy="140" rx="120" ry="14"/><ellipse cx="1220" cy="118" rx="100" ry="12"/>
+            </g>
+            <path d="M0,84 C260,40 520,104 780,66 C1040,28 1240,84 1440,50 L1440,200 L0,200 Z" fill="#7a5a30" opacity=".55"/>
+            <g fill="#33402a" opacity=".28">
+              <ellipse cx="420" cy="150" rx="90" ry="11"/><ellipse cx="980" cy="160" rx="110" ry="12"/><ellipse cx="180" cy="176" rx="80" ry="9"/>
+            </g>
+            <g fill="#dfe9d8" opacity=".18">
+              <ellipse cx="560" cy="128" rx="70" ry="7"/><ellipse cx="1120" cy="142" rx="80" ry="8"/>
             </g>
           </svg>
 
@@ -3310,6 +3358,7 @@ window.TrailView = (function(){
         </div><!-- /world -->
 
         <div class="iv-snowfall" id="ivSnowfall" aria-hidden="true"></div>
+        <div class="iv-rainfall" id="ivRainfall" aria-hidden="true"></div>
 
         <!-- foe badges -->
         <div class="iv-foes" id="ivFoes" aria-hidden="true">
@@ -3484,18 +3533,22 @@ window.TrailView = (function(){
           return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
         }
 
-        /* ---- build the falling snow: dense, big-flaked, continuous.
-           Flakes are sized in cqw (percent of the stage width), not
-           pixels, so they stay unmistakably big at phone width. Three
-           layers: small back flakes, the main fall, and a few big
-           near flakes. Negative delays spread them down the whole
-           screen from the first frame of the snow stretch. ---- */
+        /* ---- build the falling snow: LIGHT, for Georgia only
+           (Revision 94). Jimmy started in February snow, but a
+           little lighter than the heavy fall Maine used to get —
+           so fewer flakes, smaller flakes, a gentler slower fall,
+           and the layer itself capped well under full strength in
+           the CSS. Flakes are sized in cqw (percent of the stage
+           width), not pixels. Three thin layers: small back flakes,
+           the main fall, and a few near flakes. Negative delays
+           spread them down the whole screen from the first frame
+           of the Georgia stretch. ---- */
         (function buildSnow() {
           var box = document.getElementById('ivSnowfall');
           var layers = [
-            { n: 42, min: 0.8, max: 1.5, op: 0.7,  durMin: 3.6, durMax: 5.6 },
-            { n: 52, min: 1.5, max: 2.6, op: 0.95, durMin: 2.8, durMax: 4.6 },
-            { n: 16, min: 2.7, max: 3.8, op: 1.0,  durMin: 2.2, durMax: 3.4 }
+            { n: 16, min: 0.6, max: 1.1, op: 0.55, durMin: 4.6, durMax: 6.8 },
+            { n: 20, min: 1.0, max: 1.7, op: 0.75, durMin: 3.8, durMax: 5.8 },
+            { n: 6,  min: 1.8, max: 2.4, op: 0.85, durMin: 3.0, durMax: 4.4 }
           ];
           layers.forEach(function (L) {
             for (var i = 0; i < L.n; i++) {
@@ -3512,12 +3565,30 @@ window.TrailView = (function(){
           });
         })();
 
+        /* ---- build the rain: light streaks for the Katahdin
+           climb (Revision 94). Jimmy went up Katahdin in rain,
+           not snow — thin slanted streaks, sized in cqw like the
+           snow, spread down the whole screen by negative delays
+           from the first frame of the Maine stretch. ---- */
+        (function buildRain() {
+          var box = document.getElementById('ivRainfall');
+          for (var i = 0; i < 90; i++) {
+            var r = document.createElement('i');
+            r.style.left = (Math.random() * 104 - 2) + '%';
+            r.style.height = (2.6 + Math.random() * 1.6).toFixed(2) + 'cqw';
+            r.style.opacity = (0.45 + Math.random() * 0.4).toFixed(2);
+            r.style.animationDuration = (0.55 + Math.random() * 0.35).toFixed(2) + 's';
+            r.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
+            box.appendChild(r);
+          }
+        })();
+
         /* ---- timeline: the walk changes section by section ----
-           Georgia summer forest -> Grayson pony country -> Shenandoah
+           Georgia forest in light snow -> Grayson pony country -> Shenandoah
            (downhill, deer, the whole tramily hiking with him) -> Rocksylvania
            (rocky ground, rattlesnake, the bear chase) -> New England
            (the big climb, porcupine, the whole tramily hiking with him)
-           -> Maine woods in the snow (moose) -> Katahdin. */
+           -> Maine woods in the rain (moose) -> Katahdin in the rain. */
         var EVENTS = [
           { t: 1.2,  fn: function () { say(1); } },
           { t: 5.0,  fn: function () { say(2); } },
@@ -3557,13 +3628,15 @@ window.TrailView = (function(){
           { until: 19.5, name: 'Shenandoah · Virginia' },
           { until: 24.0, name: 'Rocksylvania · Pennsylvania' },
           { until: 28.5, name: 'New England · The Big Climb' },
-          { until: 33.5, name: 'Maine Woods · First Snow' },
+          { until: 33.5, name: 'Maine Woods · Katahdin Climb' },
           { until: 99,   name: 'Mount Katahdin · Maine' }
         ];
-        /* terrain per section index: Shenandoah tips downhill, Rocksylvania
-           turns rocky, New England climbs, Maine snows */
-        var SECTION_CLASSES = { 2: ['downhill'], 3: ['rocky'], 4: ['climb'], 5: ['snow', 'snowing'] };
-        var TERRAIN = ['downhill', 'rocky', 'climb', 'snow', 'snowing'];
+        /* terrain per section index: Georgia opens in light snow,
+           Shenandoah tips downhill, Rocksylvania turns rocky,
+           New England climbs, and Maine is wet with rain on the
+           Katahdin climb — no snow anywhere in Maine (Revision 94) */
+        var SECTION_CLASSES = { 0: ['lightsnow', 'lightsnowing'], 2: ['downhill'], 3: ['rocky'], 4: ['climb'], 5: ['wet', 'raining'] };
+        var TERRAIN = ['downhill', 'rocky', 'climb', 'lightsnow', 'lightsnowing', 'wet', 'raining'];
         function clearTerrain() {
           for (var i = 0; i < TERRAIN.length; i++) stage.classList.remove(TERRAIN[i]);
         }
@@ -4293,7 +4366,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 93</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 94</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4302,7 +4375,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 93;
+var GAME_REVISION = 94;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
