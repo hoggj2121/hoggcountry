@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="pre-start">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -490,6 +490,22 @@ window.TrailView = (function(){
     .lives .more{ font-size:12px; padding:3px 6px 4px; }
   }
 
+  /* ---------- Revision 107: no board before the hike ----------
+     Until a run actually starts, the whole game column —
+     board, canvas, score row and sign — is off the page:
+     there is no maze picture behind or below the start
+     panel, and no canvas sitting in the page grabbing the
+     swipes a player scrolls the start screen with, so the
+     trailhead and every card and section below it scroll
+     freely, even for a swipe that begins where the board
+     will sit. The script takes .pre-start off <html> the
+     moment a run begins (see wrapRunStart / lockForPlay),
+     before the lock measures anything, so once the board
+     appears it takes exactly the size it always has in
+     every layout — this rule only ever applies while no
+     run is on. */
+  html.pre-start .game-col{ display:none !important; }
+
   /* ---------- Board ---------- */
   .board-frame{
     /* Revision 73: the frame itself slimmed from 6px a side
@@ -797,7 +813,7 @@ window.TrailView = (function(){
   .journal-scroll-hint svg{ width:16px; height:16px; animation:scroll-nudge 1.8s ease-in-out infinite; }
   .journal-scroll-hint:focus-visible{ outline:3px solid var(--navy); outline-offset:2px; }
 
-  /* save point, second button, wipe confirm, score entry */
+  /* save point, second button, wipe confirm */
   .save-point{
     display:flex; gap:11px; align-items:center; text-align:left;
     margin-top:13px; padding:10px 13px; border-radius:14px;
@@ -829,25 +845,6 @@ window.TrailView = (function(){
   .confirm-row .yes{ border:0; background:linear-gradient(180deg,#ff6b6b,#e11d48); color:#ffffff;
     box-shadow:0 4px 0 #9f1239; }
   .confirm-row .no{ border:2px solid #22c55e; background:#eafff1; color:#14532d; }
-  .score-entry{ margin-top:13px; text-align:left; }
-  .score-entry label{ display:block; font-size:10.5px; font-weight:800; letter-spacing:.14em;
-    text-transform:uppercase; color:#e85d04; margin-bottom:6px; }
-  .score-entry-row{ display:flex; gap:8px; }
-  .score-entry input{
-    flex:1; min-width:0; min-height:46px; padding:9px 12px; border-radius:12px;
-    border:2px solid var(--sky); background:#ffffff; color:var(--navy);
-    font-family:"Barlow",sans-serif; font-size:16px; font-weight:700;
-  }
-  .score-entry input::placeholder{ color:#7aa3b8; font-weight:600; }
-  .score-entry input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
-  .score-entry-row button{
-    flex:0 0 auto; cursor:pointer; min-height:46px; padding:9px 15px; border:0; border-radius:12px;
-    background:linear-gradient(180deg,#34d399,#0b7a4b); color:#ffffff;
-    font-family:"Barlow",sans-serif; font-size:14.5px; font-weight:800;
-    box-shadow:0 4px 0 #065f46;
-  }
-  .score-entry-note{ font-size:12.5px; font-weight:700; color:var(--muted); margin-top:6px; line-height:1.35; }
-  .score-entry-note.done{ color:#0b7a4b; font-size:13.5px; }
   /* share my score: one bright button, native share sheet
      on phones, copy-and-paste everywhere else */
   .sharebtn{
@@ -868,7 +865,6 @@ window.TrailView = (function(){
     .save-point{ margin-top:10px; padding:8px 10px; }
     .save-point .t{ font-size:12.5px; } .save-point .t b{ font-size:13.5px; }
     .altbtn{ min-height:44px; font-size:14px; margin-top:8px; }
-    .score-entry{ margin-top:10px; }
     .confirm-box{ margin-top:10px; padding:10px; }
   }
 
@@ -1503,7 +1499,6 @@ window.TrailView = (function(){
     html.land-compact .card .final .v{ font-size:20px; }
     html.land-compact .save-point{ margin-top:9px; padding:7px 10px; }
     html.land-compact .save-point .t{ font-size:12.5px; } html.land-compact .save-point .t b{ font-size:13.5px; }
-    html.land-compact .score-entry{ margin-top:9px; }
     html.land-compact .confirm-box{ margin-top:9px; padding:10px; }
     html.land-compact .strip-msg{ font-size:12.5px; padding:6px 12px 7px; }
     html.land-compact .strip-msg.say-msg{ font-size:13px; }
@@ -4162,18 +4157,21 @@ window.TrailView = (function(){
               <div><div class="k">Best</div><div class="v" id="ov-best">0</div></div>
               <div><div class="k">Section</div><div class="v" id="ov-level">1 / 10</div></div>
             </div>
+            <!-- Revision 107: an empty home for the live
+                 leaderboard — the server copy fills this with
+                 the rankings after a run; the game itself
+                 never puts anything in it, and while it is
+                 empty it takes up no space on the card. -->
+            <div id="ov-leaderboard"></div>
             <div class="save-point" id="ov-save" hidden>
               <div class="blaze" aria-hidden="true"></div>
               <div class="t" id="ov-save-text"></div>
             </div>
-            <div class="score-entry" id="ov-score-entry" hidden>
-              <label for="ov-name">All-time scoreboard</label>
-              <div class="score-entry-row" id="ov-score-row">
-                <input id="ov-name" type="text" maxlength="18" placeholder="Your trail name" autocomplete="off" autocapitalize="words" />
-                <button id="ov-save-score" type="button">Save score</button>
-              </div>
-              <div class="score-entry-note" id="ov-score-note"></div>
-            </div>
+            <!-- Revision 107: no score form at run's end — no
+                 name box, no save button, nothing for the player
+                 to do. The finished run records itself under the
+                 trail name from the start of the run (see
+                 recordRunScore). -->
             <button class="sharebtn" id="ov-share" type="button" hidden>&#128228; Share my score</button>
             <div class="share-note" id="ov-share-note" hidden></div>
             <button class="bigbtn" id="ov-btn">Start hiking</button>
@@ -4353,7 +4351,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 106</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 107</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4362,7 +4360,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 106;
+var GAME_REVISION = 107;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -11420,7 +11418,7 @@ var boardScores=(function(){
   }catch(e){}
   return [];
 })();
-var lastSavedRunId=null, lastTrailName="", lastScoreSaveAt=0;
+var lastSavedRunId=null, lastTrailName="";
 function scorePlace(s){
   if(s.summited) return "Katahdin · thru-hiker";
   var lvl=Math.min(Math.max(1,s.level||1),THEMES.length);
@@ -11466,27 +11464,23 @@ function scoreQualifies(){
   return boardScores.length<BOARD_PLAYERS ||
          G.score>boardScores[boardScores.length-1].score;
 }
-function prepareScoreEntry(){
-  var box=$("ov-score-entry");
-  if(!scoreQualifies()){ box.hidden=true; return; }
-  box.hidden=false;
-  $("ov-score-row").hidden=false;
-  $("ov-name").disabled=false;
-  var saveBtn=$("ov-save-score");
-  saveBtn.disabled=false; saveBtn.textContent="Save score";
-  var note=$("ov-score-note");
-  note.className="score-entry-note";
-  note.textContent=fmt(G.score)+" points gets you on the board — under Hogg Country, naturally.";
-  if(lastTrailName) $("ov-name").value=lastTrailName;
-}
-function saveBoardScore(){
-  var name=$("ov-name").value.trim().slice(0,18);
-  var note=$("ov-score-note");
-  if(!name){
-    note.textContent="Give us a trail name first — every thru-hiker has one.";
-    $("ov-name").focus();
-    return;
-  }
+/* Revision 107: a finished run records itself — no name
+   box, no save button, nothing for the player to do at
+   the end of a run. The name on the entry is the trail
+   name from the start of the run, the one the game
+   already keeps (lastTrailName, set from the trail-name
+   card); a run with no name on it goes on the board as
+   "Hiker". The entry keeps the board's shape, the
+   one-entry-per-hike rule and the top-nine cut, exactly
+   as the old save button left them, and scoreQualifies
+   keeps a card that is merely re-shown (the restart
+   card's round trip, say) from recording the same run
+   twice. */
+function recordRunScore(){
+  if(!scoreQualifies()) return;
+  var name=(lastTrailName||"").trim().slice(0,18);
+  if(!name) name=(storeGet("hogg-country-trail-name-v1")||"").trim().slice(0,18);
+  if(!name) name="Hiker";
   lastTrailName=name;
   if(!G.runId) G.runId=newRunId();
   boardScores=boardScores.filter(function(s){ return s.runId!==G.runId; });
@@ -11500,24 +11494,8 @@ function saveBoardScore(){
   renderScoreboard();
   var rank=0;
   boardScores.forEach(function(s,i){ if(s.runId===G.runId) rank=i+2; });
-  /* the row stays put, disabled — hiding it would shift
-     the big button up under the very tap that saved the
-     score, and that tap's trailing click would start a
-     new game at Springer */
-  $("ov-name").disabled=true;
-  var saveBtn=$("ov-save-score");
-  saveBtn.disabled=true; saveBtn.textContent="Saved \u2713";
-  lastScoreSaveAt=Date.now();
-  note.className="score-entry-note done";
-  note.textContent = rank
-    ? "✓ You're #"+rank+" all-time, "+name+". Hogg Country is still up top — he did walk the thing."
-    : "✓ Score saved, "+name+".";
-  announce("Score saved. "+(rank?("Number "+rank+" on the all-time scoreboard."):""));
+  if(rank) announce("Score recorded. Number "+rank+" on the all-time scoreboard.");
 }
-onTap($("ov-save-score"),saveBoardScore);
-$("ov-name").addEventListener("keydown",function(e){
-  if(e.key==="Enter"){ e.preventDefault(); saveBoardScore(); }
-});
 
 /* ---------- share my score ----------
    No shared board and no server: a player sends
@@ -11584,8 +11562,7 @@ function shareScoreText(text,noteEl){
   }
 }
 function currentShareText(){
-  var name=($("ov-name").value||"").trim().slice(0,18) || lastTrailName;
-  return shareMessage(name,G.score,G.level,!!G.summited);
+  return shareMessage(lastTrailName,G.score,G.level,!!G.summited);
 }
 function boardShareText(){
   var mine=null;
@@ -11957,6 +11934,10 @@ function beginCutsceneStory(){
 }
 function startIntermissionPreview(focusId){
   if(cutscene || previewSample) return;
+  /* Revision 107: the preview card lives in the game
+     column, so the pre-start hiding lifts for it too —
+     the five-tap preview works exactly as it always has */
+  document.documentElement.classList.remove("pre-start");
   Sound.init();   /* the tap itself unlocks the chime */
   if(gearMenuOpen()) closeGearMenu();
   cutscenePreview={ step:0, returnState:G.state, focusId:focusId||null };
@@ -12453,7 +12434,6 @@ function showOverlay(mode){
   $("ov-btn").hidden=false;
   $("ov-confirm").hidden=true;
   $("ov-save").hidden=true;
-  $("ov-score-entry").hidden=true;
   $("ov-share").hidden=true;
   $("ov-share-note").hidden=true;
   setAlt(null);
@@ -12484,7 +12464,7 @@ function showOverlay(mode){
     $("ov-text").innerHTML="Georgia to Maine, every white blaze. <b>Hogg Country</b> is back on the summit sign — Class of 2026, again.";
     $("ov-btn").textContent="Hike it again";
     $("ov-fine").textContent="Ten sections · the tunnels wrap side to side";
-    prepareScoreEntry();
+    recordRunScore();
     $("ov-share").hidden=!(G.score>0);
     $("ov-score").textContent=fmt(G.score);
     $("ov-best").textContent=fmt(G.best);
@@ -12541,7 +12521,7 @@ function showOverlay(mode){
       $("ov-text").innerHTML="<b>"+who+"</b> finally ran Hogg Country down at "+G.theme.shelter+". Every thru-hike has a story like this — lace up and go again. Clear a section and your progress saves.";
       $("ov-btn").textContent="Hike it again";
     }
-    prepareScoreEntry();
+    recordRunScore();
     $("ov-share").hidden=!(G.score>0);
     $("ov-fine").textContent = G.score>=G.best && G.score>0 ? "That's your best hike yet" : "The trail isn't going anywhere";
     $("ov-score").textContent=fmt(G.score);
@@ -12618,7 +12598,6 @@ function setAlt(label,handler){
 }
 onTap($("ov-alt"),function(){ if(ovAltHandler) ovAltHandler(); });
 function askRestartFromSpringer(){
-  if(Date.now()-lastScoreSaveAt<700) return;
   if(!checkpoint){ startGame(); lockForPlay(); return; }
   var th=THEMES[checkpoint.level-1];
   $("ov-btn").hidden=true;
@@ -13073,6 +13052,12 @@ function setLocked(on,skipFullscreen){
   lockState.on=on;
   var root=document.documentElement;
   if(on){
+    /* Revision 107: locking is for play, and play means the
+       board is on the page — lift the pre-start hiding
+       before anything here measures the game column, so
+       the pin and the board size come out exactly as they
+       always have */
+    root.classList.remove("pre-start");
     lockState.scrollY=window.scrollY||window.pageYOffset||0;
     /* pin the page with the game at the top, wherever the
        player was standing when they tapped Lock. Turned
@@ -13107,7 +13092,12 @@ function toggleLock(){ Sound.init(); setLocked(!lockState.on); }
 onTap($("gear-lock"),toggleLock);
 /* starting or continuing a hike locks the screen by itself:
    no Lock bar to hunt for, the game just stays put */
-function lockForPlay(){ if(!lockState.on) setLocked(true); }
+function lockForPlay(){
+  /* Revision 107: the board appears the moment a run
+     begins — reveal it before the lock measures the page */
+  document.documentElement.classList.remove("pre-start");
+  if(!lockState.on) setLocked(true);
+}
 onTap($("btn-unlock"),function(){ Sound.init(); setLocked(false); });
 /* Revision 73: the full-screen toggle in the score row.
    Starting a hike already locks and asks for fullscreen on
@@ -13429,10 +13419,6 @@ function settlePlayView(){
   window.scrollBy(0, Math.min(need, board.top-4));
 }
 function overlayAction(){
-  /* the trailing click of the tap that just saved a score
-     is not a second decision — never let it restart the
-     hike */
-  if(Date.now()-lastScoreSaveAt<700) return;
   var mode=$("overlay").dataset.mode||"menu";
   if(!$("ov-confirm").hidden) return;      /* a wipe is being decided */
   if(mode==="paused") togglePause();
@@ -13691,9 +13677,11 @@ function loop(now){
    by all forgiven — puts that hiker out front leading, with
    Hogg Country right there with them as the companion. Any
    other name hikes along behind Hogg Country, who leads.
-   The name also prefills the scoreboard at run's end, and
-   every named run start announces itself on a plain DOM
-   event — this page phones nothing home, ever.
+   The name is also the one the finished run is recorded
+   under at run's end (Revision 107 — automatically, with
+   nothing for the player to do), and every named run
+   start announces itself on a plain DOM event — this
+   page phones nothing home, ever.
    ============================================================ */
 var currentTrailName="";
 var TRAIL_NAME_KEY="hogg-country-trail-name-v1";
@@ -13783,6 +13771,18 @@ function postPairingLine(){
 var runStartDepth=0;
 function wrapRunStart(orig){
   return function(){
+    /* Revision 107: a run starting is the moment the board
+       appears — every way in (Start hiking on the splash,
+       the trail-name card's start, Continue at a save
+       point, Space / Enter / the controller's A on the
+       menu) funnels through startGame / continueGame, so
+       the pre-start hiding comes off here, first, before
+       the original sets the level up or the lock that
+       follows measures the board. Once off it stays off:
+       pauses, journals and run's-end cards all keep the
+       board they have always had. */
+    document.documentElement.classList.remove("pre-start");
+    if(window.requestAnimationFrame) requestAnimationFrame(fitCanvas);
     if(runStartDepth>0) return orig.apply(null,arguments);
     runStartDepth++;
     try{
@@ -13848,10 +13848,20 @@ try{
 }catch(err){ /* no service worker here — the game runs as-is */ }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6ecfe5870fb64ec9955a30743989118c"}'></script>
-<!-- Live Leaderboard injection (server copy only — never in the artifact export).
+<!-- Live Leaderboard injection v4 (server copy only — never in the artifact export).
      Injected at push time into the hoggcountry.com server copy of game.html,
      immediately before </body>, after the Cloudflare beacon. Talks to the
-     same-origin scores endpoint. Activates only on hoggcountry.com. -->
+     same-origin scores endpoint. Activates only on hoggcountry.com.
+     v4 (Revision 107): fully automatic run-end posting — the game no longer
+     has a name box or save button on its run-end overlay, so the posting
+     name resolves from the trail name the player gave at the start of the
+     run: window.__hoggTrailName, then localStorage
+     'hogg-country-trail-name-v1', then the stored player name. No name,
+     no post, no note. After the run ends the overlay also presents the
+     live leaderboard rankings automatically (top 10, Hogg Country pinned
+     #1, the player's own entry highlighted) — posted or not, every time;
+     a failed fetch simply leaves the final score as it was. The player
+     check-in block below is unchanged v3. -->
 <style>
 .lb-open-btn{
   display:block;width:100%;margin:10px 0 0;padding:13px 16px;
@@ -13917,6 +13927,25 @@ try{
   margin:10px 0 0;padding:9px 11px;border-radius:9px;text-align:center;
   background:rgba(255,209,102,.16);color:#ffe9a8;font-size:13.5px;font-weight:600;
 }
+#ov-leaderboard{ margin:12px 0 0; }
+#ov-leaderboard:empty{ margin:0; }
+.lb-ov-board-title{
+  text-align:center;font-weight:900;color:#ffd166;font-size:16px;
+  margin:0 0 7px;letter-spacing:.02em;
+}
+.lb-ov-list{ list-style:none;margin:0;padding:0; }
+.lb-ov-row{
+  display:flex;align-items:baseline;gap:10px;
+  padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.06);
+  margin:0 0 4px;font-size:14.5px;color:#fff;
+}
+.lb-ov-row .lb-rank{ font-weight:900;color:#ffd166;min-width:28px;text-align:right; }
+.lb-ov-row .lb-who{ flex:1;font-weight:700;word-break:break-word; }
+.lb-ov-row .lb-pts{ font-weight:900; }
+.lb-ov-row.lb-pin{ background:#ffd166;color:#123a6d; }
+.lb-ov-row.lb-pin .lb-rank{ color:#123a6d; }
+.lb-ov-row.lb-me{ background:rgba(255,209,102,.34);outline:2px solid #ffd166; }
+.lb-ov-row.lb-msg{ justify-content:center;color:#cfe2ff;font-weight:600;background:none; }
 </style>
 <div id="lb-panel" role="dialog" aria-modal="true" aria-label="Live Leaderboard">
   <div class="lb-card">
@@ -13943,6 +13972,7 @@ try{
   }
   var API = "/game/scores";
   var NAME_KEY = "hogg-country-player-v1";
+  var TRAIL_NAME_KEY = "hogg-country-trail-name-v1";
   var SCORES_KEY = "hogg-country-scores-v1";
   var POSTED_KEY = "hogg-country-posted-v1";
   var FRESH_MS = 15 * 60 * 1000; /* auto-post only a just-finished run */
@@ -14161,8 +14191,9 @@ try{
     }
   } catch(e){}
 
-  /* ---------- auto-post the moment a run ends (v2) ---------- */
+  /* ---------- auto-post the moment a run ends (v2; v4 name source) ---------- */
   var lbAutoBusy = false;
+  var lbCheckTimer = null;
   function lbAutoKey(score, section){ return "auto|" + score + "|" + section; }
   function lbSetNote(text){
     try {
@@ -14179,15 +14210,13 @@ try{
       note.textContent = text;
     } catch(e){}
   }
-  function addGameOverNote(){
-    lbSetNote("Your score posts itself to the Live Leaderboard \u2014 it just needs your trail name in the box above.");
-  }
-  function lbReadRunEnd(){
+  function lbReadRunEnd(allowZero){
     var overlay = document.getElementById("overlay");
     if (!overlay || overlay.hidden) return null;
     var fin = document.getElementById("ov-final");
+    if (!fin || fin.hidden) return null;
     var entry = document.getElementById("ov-score-entry");
-    if (!fin || fin.hidden || !entry || entry.hidden) return null;
+    if (entry && entry.hidden) return null;
     var scoreEl = document.getElementById("ov-score");
     var levelEl = document.getElementById("ov-level");
     if (!scoreEl || !levelEl) return null;
@@ -14195,28 +14224,32 @@ try{
     var lm = String(levelEl.textContent || "").match(/\d+/);
     var score = sm ? parseInt(sm[0], 10) : 0;
     var level = lm ? parseInt(lm[0], 10) : null;
-    if (!isFinite(score) || score <= 0) return null;
+    if (!isFinite(score) || score < 0) return null;
+    if (score === 0 && !allowZero) return null;
     if (!isFinite(level) || level < 1 || level > 10) level = null;
     return { score: score, level: level };
   }
   function lbRunName(){
-    var el = document.getElementById("ov-name");
-    var v = el && el.value ? String(el.value).trim().slice(0, 24) : "";
-    if (v) { lsSet(NAME_KEY, v); return v; }
-    return getName();
+    var v = "";
+    try { v = String(window.__hoggTrailName || "").trim().slice(0, 24); } catch(e){}
+    if (!v) v = String(lsGet(TRAIL_NAME_KEY) || "").trim().slice(0, 24);
+    if (!v) v = getName();
+    if (v) lsSet(NAME_KEY, v);
+    return v;
   }
   function lbMaybeAutoPost(){
     try {
       if (lbAutoBusy) return;
-      var run = lbReadRunEnd();
-      if (!run) return;
+      var run = lbReadRunEnd(false);
+      if (!run) { lbPresentBoard(); return; }
       var key = lbAutoKey(run.score, run.level || 0);
       if (postedKeys().indexOf(key) !== -1) {
         lbSetNote("\u2713 This score is on the Live Leaderboard.");
+        lbPresentBoard();
         return;
       }
       var name = lbRunName();
-      if (!name) { addGameOverNote(); return; }
+      if (!name) { lbPresentBoard(); return; } /* skipped the name card: nothing posts, no note — board still shows */
       lbAutoBusy = true;
       var entry = { score: run.score, level: run.level, at: Date.now() };
       postScore(name, entry)
@@ -14228,8 +14261,81 @@ try{
           lbSetNote("\u2713 This score is on the Live Leaderboard.");
         })
         .catch(function(){ /* silent: never surface an error to the player */ })
-        .then(function(){ lbAutoBusy = false; });
+        .then(function(){ lbAutoBusy = false; lbPresentBoard(); });
     } catch(e){ lbAutoBusy = false; }
+  }
+  /* ---------- present the live leaderboard on the run-end overlay (v4) ---------- */
+  var lbBoardKey = "";
+  function lbBoardBox(){
+    var box = document.getElementById("ov-leaderboard");
+    if (box) return box;
+    try {
+      var overlay = document.getElementById("overlay");
+      if (!overlay) return null;
+      var card = overlay.querySelector(".card") || overlay;
+      box = document.createElement("div");
+      box.id = "ov-leaderboard";
+      card.appendChild(box);
+      return box;
+    } catch(e){ return null; }
+  }
+  function lbOvRow(rank, who, pts, cls){
+    var li = document.createElement("li");
+    li.className = "lb-ov-row" + (cls ? " " + cls : "");
+    var r = document.createElement("span"); r.className = "lb-rank"; r.textContent = rank;
+    var w = document.createElement("span"); w.className = "lb-who"; w.textContent = who;
+    var p = document.createElement("span"); p.className = "lb-pts"; p.textContent = pts;
+    li.appendChild(r); li.appendChild(w); li.appendChild(p);
+    return li;
+  }
+  function lbRenderBoard(box, scores, myName, myScore){
+    box.innerHTML = "";
+    var title = document.createElement("div");
+    title.className = "lb-ov-board-title";
+    title.textContent = "Live Leaderboard";
+    box.appendChild(title);
+    var ol = document.createElement("ol");
+    ol.className = "lb-ov-list";
+    ol.appendChild(lbOvRow("1", "Hogg Country", fmt(219800), "lb-pin"));
+    var list = Array.isArray(scores) ? scores : [];
+    var cap = Math.min(myScore, 219700);
+    var myIdx = -1;
+    if (myName) {
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i].name || "") === myName && Number(list[i].score) === cap) { myIdx = i; break; }
+      }
+    }
+    var shown = Math.min(list.length, 9);
+    for (var j = 0; j < shown; j++) {
+      ol.appendChild(lbOvRow(String(j + 2), String(list[j].name || "Hiker"), fmt(list[j].score), j === myIdx ? "lb-me" : ""));
+    }
+    if (myIdx >= shown) {
+      var sep = document.createElement("li");
+      sep.className = "lb-ov-row lb-msg";
+      sep.textContent = "\u2026";
+      ol.appendChild(sep);
+      ol.appendChild(lbOvRow(String(myIdx + 2), String(list[myIdx].name || "Hiker"), fmt(list[myIdx].score), "lb-me"));
+    }
+    box.appendChild(ol);
+  }
+  function lbPresentBoard(){
+    try {
+      var run = lbReadRunEnd(true);
+      if (!run) return;
+      var key = lbAutoKey(run.score, run.level || 0);
+      if (lbBoardKey === key) return;
+      var box = lbBoardBox();
+      if (!box) return;
+      lbBoardKey = key;
+      var name = lbRunName();
+      fetch(API, { method: "GET" })
+        .then(function(r){
+          if (!r.ok) throw new Error("get failed");
+          return r.json();
+        })
+        .then(function(d){ lbRenderBoard(box, d && d.scores ? d.scores : [], name, run.score); })
+        .catch(function(){ /* fail soft: overlay keeps just the final score */ });
+    } catch(e){ /* fail soft */ }
   }
   function lbScheduleCheck(){
     if (lbCheckTimer) return;
