@@ -944,6 +944,36 @@ window.TrailView = (function(){
   @media (max-width:940px){
     .controls-hint .kb{ display:none; }
   }
+
+  /* Revision 106: the stick is back — for mouse players
+     only. It is fixed-position and parked by script in the
+     free rail beside the board, so it never sits in the
+     layout flow and the board keeps every pixel it has in
+     every layout. It starts hidden and CSS alone never
+     shows it: only a real mouse moving or pressing over
+     the game while a hike is on adds .show (see the stick
+     handlers by the steering code), and any touch takes
+     .show away again — a touch-only phone never sees it.
+     No size or orientation rule below touches it. */
+  .stick{
+    display:none; position:fixed; z-index:60;
+    width:148px; height:148px; border-radius:50%;
+    background:radial-gradient(circle at 50% 42%, #ffffff 0%, #dff2ff 55%, #bfe3ff 100%);
+    border:3px solid #ffffff;
+    box-shadow:0 14px 30px rgba(18,80,140,.35), inset 0 0 0 2px rgba(30,127,194,.28);
+    touch-action:none; cursor:grab;
+    -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  }
+  .stick.show{ display:block; }
+  .stick.dragging{ cursor:grabbing; }
+  .stick-knob{
+    position:absolute; left:50%; top:50%; width:62px; height:62px;
+    margin:-31px 0 0 -31px; border-radius:50%;
+    background:linear-gradient(180deg,#ffb03a,#ff6b1a);
+    border:3px solid #ffffff;
+    box-shadow:0 6px 14px rgba(18,58,109,.35);
+    pointer-events:none;
+  }
   .fact{ display:flex; gap:10px; padding:7px 0; border-top:1px dashed var(--line); align-items:baseline; }
   .fact .k{ flex:0 0 88px; font-size:10px; font-weight:800; letter-spacing:.12em;
     text-transform:uppercase; color:var(--muted); }
@@ -4215,6 +4245,14 @@ window.TrailView = (function(){
          now. Keyboard and controller steering never touched
          the stick and are unchanged. -->
 
+    <!-- Revision 106: the stick is back, for mouse players
+         only. Fixed-position and parked by script in the
+         free rail beside the board — never in the layout
+         flow, never over the maze, and hidden until a real
+         mouse moves over the game while a hike is on. Any
+         touch hides it again, so a phone never sees it. -->
+    <div class="stick" id="stick" aria-hidden="true"><div class="stick-knob" id="stick-knob"></div></div>
+
     <button id="btn-unlock" type="button" aria-label="Exit full screen and unlock the page"><span class="x" aria-hidden="true">&#10005;</span> Unlock</button>
 
     <div class="controls-hint">
@@ -4315,7 +4353,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 105</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 106</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4324,7 +4362,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 105;
+var GAME_REVISION = 106;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -13261,6 +13299,120 @@ canvas.addEventListener("pointermove",function(e){
 });
 canvas.addEventListener("contextmenu",function(e){ e.preventDefault(); });
 
+/* ---------- the stick, mouse only (Revision 106) ----------
+   Jimmy asked the stick back for desktop players without
+   a touchscreen — and only for them. Visibility is driven
+   by the input, never by the size of the screen: the stick
+   starts hidden, a real mouse (pointerType "mouse") moving
+   or pressing over the game while a hike is on brings it
+   up, and any touch (pointerType "touch") puts it away
+   again on the spot, so a touch-only phone never sees it.
+   There is no switch in the gear menu — it is automatic.
+   The stick itself answers mouse pointers only, and it is
+   fixed-position, parked in the free rail beside the
+   board, so it is never in the layout flow: the maze does
+   not give up a single pixel for it, in any layout. */
+var stickEl=$("stick"), stickKnob=$("stick-knob");
+var stickMouse=false, stickDrag=null;
+function stickInPlay(){
+  return G.state==="playing" || G.state==="ready";
+}
+function stickKnobHome(){
+  stickKnob.style.transform="translate(0px,0px)";
+}
+function stickPlace(){
+  var S=148;
+  var b=$("board-frame").getBoundingClientRect();
+  var hud=document.querySelector(".game-col .hud").getBoundingClientRect();
+  var x, y;
+  if(hud.left>b.right+8 && hud.width>=S){
+    /* a rail truly runs beside the board (the desktop and
+       sideways layouts): centre the stick in that rail,
+       level with the middle of the board — the free row
+       the old stick's grid area left behind */
+    x=hud.left+(hud.width-S)/2;
+    y=b.top+(b.height-S)/2;
+  } else {
+    /* no rail on this window: the bottom-right corner,
+       and only while that corner stays clear of the maze —
+       if it would touch the board, the stick stays away */
+    x=window.innerWidth-S-18;
+    y=window.innerHeight-S-18;
+    if(x<b.right && y<b.bottom){
+      y=b.bottom+12;
+      if(y+S>window.innerHeight) y=window.innerHeight-S-12;
+      if(y<b.bottom){ stickEl.classList.remove("show"); return; }
+    }
+  }
+  stickEl.style.left=Math.round(x)+"px";
+  stickEl.style.top=Math.round(y)+"px";
+}
+function stickSync(){
+  var want=stickMouse && stickInPlay();
+  if(want){
+    if(!stickEl.classList.contains("show")){
+      stickEl.classList.add("show");
+      stickPlace();
+    }
+  } else if(stickEl.classList.contains("show")){
+    stickEl.classList.remove("show");
+    stickDrag=null;
+    stickEl.classList.remove("dragging");
+    stickKnobHome();
+  }
+}
+/* a mouse over the game raises the stick; a touch anywhere
+   lowers it again, immediately */
+var stickCol=stickEl.parentElement;
+stickCol.addEventListener("pointermove",function(e){
+  if(e.pointerType==="mouse" && stickInPlay() && !stickMouse){ stickMouse=true; stickSync(); }
+});
+stickCol.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse" && stickInPlay() && !stickMouse){ stickMouse=true; stickSync(); }
+});
+document.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="touch" && stickMouse){ stickMouse=false; stickSync(); }
+},true);
+document.addEventListener("pointermove",function(e){
+  if(e.pointerType==="touch" && stickMouse){ stickMouse=false; stickSync(); }
+},true);
+window.addEventListener("resize",function(){
+  if(stickEl.classList.contains("show")) stickPlace();
+});
+/* dragging the knob steers through setWant() with the very
+   same direction-from-drag logic as the maze drag above:
+   the dominant axis past the same 7px threshold names the
+   turn, and the turn queues the same way. Letting go
+   centres the knob and leaves the queued turn exactly as
+   it was — the same as lifting a finger off the trail. */
+stickEl.addEventListener("pointerdown",function(e){
+  if(e.pointerType!=="mouse" || e.button!==0) return;
+  e.preventDefault();
+  Sound.init();
+  var r=stickEl.getBoundingClientRect();
+  stickDrag={ cx:r.left+r.width/2, cy:r.top+r.height/2 };
+  stickEl.classList.add("dragging");
+  stickEl.setPointerCapture && e.pointerId!==undefined && stickEl.setPointerCapture(e.pointerId);
+});
+stickEl.addEventListener("pointermove",function(e){
+  if(!stickDrag || e.pointerType!=="mouse") return;
+  var dx=e.clientX-stickDrag.cx, dy=e.clientY-stickDrag.cy;
+  var max=42, d=Math.sqrt(dx*dx+dy*dy), kx=dx, ky=dy;
+  if(d>max){ kx=dx*max/d; ky=dy*max/d; }
+  stickKnob.style.transform="translate("+kx+"px,"+ky+"px)";
+  if(Math.abs(dx)<7 && Math.abs(dy)<7) return;
+  var name = Math.abs(dx)>Math.abs(dy) ? (dx>0?"right":"left") : (dy>0?"down":"up");
+  setWant(name);
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  stickEl.addEventListener(ev,function(){
+    stickDrag=null;
+    stickEl.classList.remove("dragging");
+    stickKnobHome();
+  });
+});
+stickEl.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+
 /* On a phone the board is sized to fit the screen,
    portrait or sideways. Starting a hike settles the page
    the smallest amount that puts the whole board in view,
@@ -13487,6 +13639,10 @@ function loop(now){
      throttle below, so its A and Start answer even while
      a card is up and the board is only ambling */
   pollGamepad();
+  /* the mouse-only stick (Revision 106) follows the run:
+     up while a hike is on and a mouse is in hand, away the
+     moment either stops being true */
+  stickSync();
   /* Nobody needs 60 frames a second of maze behind a card.
      Drawing flat-out behind the front door pegged a weaker
      phone so taps and scrolling starved — and the same was
