@@ -9,6 +9,8 @@ const BASE_CONNECT_SOURCES = [
   'https://hoggcountry.on-forge.com',
   'https://app.hoggcountry.com',
   'https://cloudflareinsights.com',
+  'https://fonts.googleapis.com',
+  'https://fonts.gstatic.com',
   'wss:'
 ] as const;
 

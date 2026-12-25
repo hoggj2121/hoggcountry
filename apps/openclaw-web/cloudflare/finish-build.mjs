@@ -1,6 +1,7 @@
 import { appendFileSync, cpSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { optimizeGame } from '../scripts/optimize-game.mjs';
 import { applySecurityHeaders } from '../src/lib/server/security-headers.ts';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,6 +19,8 @@ for (const entry of readdirSync(legacyPublicDir)) {
   cpSync(path.join(legacyPublicDir, entry), target, { recursive: true });
 }
 
+await optimizeGame(outputDir, appDir);
+
 writeFileSync(
   path.join(outputDir, '_redirects'),
   [
@@ -31,9 +34,33 @@ writeFileSync(
 
 const securityHeaders = new Headers();
 applySecurityHeaders(securityHeaders, {});
+const gameCacheHeaders = [
+  '',
+  '/game/assets/*',
+  '  Cache-Control: public, max-age=31536000, immutable',
+  '/game',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game/',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game/index.html',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game.html',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game/game.html',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game/manifest.webmanifest',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game/sw.js',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game/icon-*.png',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  '/game/apple-touch-icon.png',
+  '  Cache-Control: public, max-age=0, must-revalidate',
+  ''
+];
 appendFileSync(
   path.join(outputDir, '_headers'),
-  ['', '/*', ...[...securityHeaders].map(([name, value]) => `  ${name}: ${value}`), ''].join('\n')
+  ['', '/*', ...[...securityHeaders].map(([name, value]) => `  ${name}: ${value}`), ...gameCacheHeaders].join('\n')
 );
 
 console.log(`Cloudflare build finished in ${outputDir}`);
