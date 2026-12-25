@@ -16,7 +16,7 @@
    portrait, and far taller than 560px, even sideways).
    So the layout is decided here, from measurements, and
    put on <html> as classes the stylesheet keys off:
-     .land         board left, score and stick beside it
+     .land         board left, score and sign beside it
      .land-compact a phone-height landscape
      .land-short / .land-tiny / .land-narrow / .land-tight
      .land-panels  wide enough for two reading columns
@@ -170,7 +170,7 @@ window.TrailView = (function(){
   body{ touch-action:manipulation; }
   button, a{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   .xmas-garland, .xmas-garland *,
-  .message-strip, .message-strip *, .floating-stick, .floating-stick *,
+  .message-strip, .message-strip *,
   #nye-fireworks, .splash-blaze{ pointer-events:none !important; }
   body{
     margin:0; color:var(--ink);
@@ -511,7 +511,7 @@ window.TrailView = (function(){
   /* ---------- The message strip (Revision 73) ----------
      Jimmy's rules: NO messages on the board, ever — the
      board NEVER gets smaller — and (Revision 73, his call)
-     no messages down by the joystick either. Every
+     no messages down below the board either. Every
      gameplay message — who just joined or hiked on, trail
      sayings, score pop-ups, and the big READY? / SECTION
      DONE! banners — lands in this strip, and the strip is
@@ -911,117 +911,14 @@ window.TrailView = (function(){
     background:#fdfaf0; border:1.5px solid rgba(30,45,32,.55); box-shadow:0 2px 5px rgba(0,0,0,.3);
     transform:translate(-50%,-50%); transition:left .6s ease; }
 
-  .joystick-wrap{ display:flex; flex-direction:column; align-items:center; gap:6px; margin:10px auto 2px; }
-  .stick{
-    position:relative; width:min(184px,58vw); aspect-ratio:1; border-radius:50%;
-    background:
-      radial-gradient(circle at 50% 42%, #ffffff 0 34%, #c8f2ff 68%, #7ed6ff 100%);
-    border:3px solid #ffffff;
-    box-shadow:inset 0 3px 10px rgba(18,80,140,.22), 0 10px 24px rgba(18,80,140,.25);
-    touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent;
-    -webkit-user-select:none; user-select:none;
-  }
-  .stick.dragging{ cursor:grabbing; }
-  .stick::before{ content:""; position:absolute; inset:17%; border-radius:50%;
-    border:2px dashed #55c7ff; opacity:.9; }
-  .stick .dir{ position:absolute; width:30px; height:30px; margin:-15px; color:#1e7fc2;
-    display:grid; place-items:center; transition:color .08s ease, transform .08s ease; pointer-events:none; }
-  .stick .dir svg{ width:22px; height:22px; }
-  .stick .dir[data-dir="up"]{ left:50%; top:9%; }
-  .stick .dir[data-dir="down"]{ left:50%; top:91%; }
-  .stick .dir[data-dir="left"]{ left:9%; top:50%; }
-  .stick .dir[data-dir="right"]{ left:91%; top:50%; }
-  .stick .dir.on{ color:#ff4d6d; transform:scale(1.35); }
-  .stick .north{ position:absolute; left:50%; top:1.5%; transform:translateX(-50%);
-    font-size:9px; font-weight:800; letter-spacing:.14em; color:#1e7fc2; pointer-events:none; }
-  .knob{
-    position:absolute; left:50%; top:50%; width:43%; aspect-ratio:1; border-radius:50%;
-    transform:translate(-50%,-50%);
-    background:
-      radial-gradient(circle at 36% 30%, rgba(255,255,255,.5), transparent 46%),
-      linear-gradient(165deg,#ff9f1c,#ff6b1a 55%,#ff4d6d);
-    border:3px solid #ffffff;
-    box-shadow:0 9px 18px rgba(194,46,77,.4), inset 0 2px 0 rgba(255,255,255,.55);
-    display:grid; place-items:center; pointer-events:none;
-    transition:transform .14s ease;
-  }
-  .stick.dragging .knob{ transition:none; }
-  .knob i{ width:13px; height:36px; border-radius:2px; background:#fdfaf0; display:block;
-    box-shadow:0 1px 3px rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.08); }
-  .stick-label{ font-size:12.5px; font-weight:700; color:var(--muted); text-align:center; max-width:52ch; }
-  .stick-label b{ color:var(--ink); }
-
-  /* fixed / floating stick choice, inside the gear menu */
-  .segmented{ display:flex; padding:3px; gap:3px; border-radius:999px;
-    background:#e8f7ff; border:2px solid #bde6ff; }
-  .segmented button{
-    cursor:pointer; border:0; min-height:42px; padding:8px 16px; border-radius:999px;
-    background:transparent; color:var(--muted);
-    font-family:"Barlow",sans-serif; font-size:14.5px; font-weight:800; line-height:1;
-    display:inline-flex; align-items:center; gap:7px;
-  }
-  .segmented button[aria-pressed="true"]{ background:linear-gradient(180deg,#34d399,#0b7a4b); color:#ffffff;
-    box-shadow:0 3px 8px rgba(11,122,75,.35); }
-  .preview-tag{ font-size:8.5px; font-weight:800; letter-spacing:.11em; text-transform:uppercase;
-    background:#f2c14e; color:#3a2703; border-radius:20px; padding:3px 7px; }
-
-  /* floating-stick touch box: same height as the fixed stick,
-     so switching styles never makes the page jump */
-  .float-zone{
-    position:relative; width:min(540px,100%); height:184px; border-radius:20px;
-    border:3px dashed #55c7ff; background:rgba(255,255,255,.88);
-    box-shadow:inset 0 3px 12px rgba(18,80,140,.12);
-    touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent;
-    -webkit-user-select:none; user-select:none; display:grid; place-items:center;
-  }
-  .float-zone:active{ cursor:grabbing; }
-  .float-zone-hint{ pointer-events:none; text-align:center; padding:0 22px; color:var(--muted); }
-  .float-zone-hint b{ display:block; font-family:"Alfa Slab One",serif; font-weight:400;
-    font-size:18px; color:var(--ink); letter-spacing:.01em; }
-  .float-zone-hint span{ display:block; margin-top:5px; font-size:13px; font-weight:600; line-height:1.4; }
-  .float-zone-hint .ring{ width:52px; height:52px; margin:0 auto 9px; border-radius:50%;
-    border:2px dashed var(--muted); opacity:.65; display:grid; place-items:center; }
-  .float-zone-hint .ring i{ width:22px; height:22px; border-radius:50%; display:block;
-    background:radial-gradient(circle at 36% 30%, rgba(255,255,255,.5), transparent 46%),
-      linear-gradient(165deg,#ff9f1c,#ff4d6d); }
-
-  /* the floating stick itself: appears where the thumb lands */
-  .floating-stick{
-    position:fixed; left:0; top:0; width:94px; height:94px; margin:-47px 0 0 -47px;
-    border-radius:50%; z-index:60; pointer-events:none;
-    background:radial-gradient(circle at 50% 42%, rgba(255,255,255,.94), rgba(200,242,255,.92) 72%);
-    border:3px solid #ffffff;
-    box-shadow:0 14px 34px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.35);
-  }
-  .floating-stick::before{ content:""; position:absolute; inset:19%; border-radius:50%;
-    border:2px dashed rgba(85,199,255,.75); }
-  .floating-stick .dir{ position:absolute; width:18px; height:18px; margin:-9px;
-    color:#1e7fc2; display:grid; place-items:center; }
-  .floating-stick .dir svg{ width:14px; height:14px; }
-  .floating-stick .dir[data-dir="up"]{ left:50%; top:10%; }
-  .floating-stick .dir[data-dir="down"]{ left:50%; top:90%; }
-  .floating-stick .dir[data-dir="left"]{ left:10%; top:50%; }
-  .floating-stick .dir[data-dir="right"]{ left:90%; top:50%; }
-  .floating-stick .dir.on{ color:#ff4d6d; transform:scale(1.35); }
-  .floating-knob{
-    position:absolute; left:50%; top:50%; width:44px; height:44px; border-radius:50%;
-    transform:translate(-50%,-50%);
-    background:
-      radial-gradient(circle at 36% 30%, rgba(255,255,255,.5), transparent 46%),
-      repeating-linear-gradient(93deg, rgba(0,0,0,.10) 0 2px, transparent 2px 22px),
-      linear-gradient(165deg,#ff9f1c,#ff6b1a 55%,#ff4d6d);
-    border:3px solid #ffffff;
-    box-shadow:0 9px 18px rgba(194,46,77,.45), inset 0 2px 0 rgba(255,255,255,.55);
-    display:grid; place-items:center;
-  }
-  .floating-knob i{ width:9px; height:23px; border-radius:2px; background:#fdfaf0; display:block;
-    box-shadow:0 1px 3px rgba(0,0,0,.4); }
+  /* Revision 101: the stick, its floating twin, the touch
+     box and their gear-menu switch are gone — Jimmy steers
+     by dragging on the trail itself. Their rules came out
+     with the elements; the layout rules below that sized
+     the board around a stick now size it around the score
+     and the sign alone, and the board takes the room. */
   @media (max-width:940px){
     .controls-hint .kb{ display:none; }
-  }
-  @media (min-width:941px){
-    .stick{ width:176px; }
-    .float-zone{ height:176px; }
   }
   .fact{ display:flex; gap:10px; padding:7px 0; border-top:1px dashed var(--line); align-items:baseline; }
   .fact .k{ flex:0 0 88px; font-size:10px; font-weight:800; letter-spacing:.12em;
@@ -1372,11 +1269,13 @@ window.TrailView = (function(){
   /* ==========================================================
      Orientation. The maze is 19 x 21 and never changes shape;
      what changes is where everything around it sits.
-     Portrait: board on top, thumb below, sized off the height
-     of the screen so the board and the stick are always on
-     screen together. Sideways: the board takes the full height
-     on the left and the score, sign and stick move beside it,
-     instead of a tall column running off the bottom.
+     Portrait: board on top, sized off the height of the
+     screen so the board, the score and the sign are always
+     on screen together (Revision 101: no stick below it —
+     the finger steers right on the maze). Sideways: the
+     board takes the full height on the left and the score
+     and sign move beside it, instead of a tall column
+     running off the bottom.
      --avail-h is the screen minus whatever bar the phone lays
      over the bottom of the page, so nothing hides under it.
      ========================================================== */
@@ -1388,37 +1287,31 @@ window.TrailView = (function(){
 
   /* ---------- portrait, phone and small tablet ---------- */
   @media (orientation:portrait) and (max-width:940px){
-    /* board 68% of the usable height at most, stick 20%, the
-       switch in between: the whole playing stack fits one
-       screen, so nobody scrolls mid-maze to find the stick.
-       Revision 45 shrank the stick (184px to 152px) and gave
-       the freed height to the board. On a tall phone the
-       width wins, so the board also bleeds edge to edge
-       below and gains there too. */
+    /* board 68% of the usable height at most, so the whole
+       playing stack fits one screen. Revision 45 shrank the
+       stick (184px to 152px) and gave the freed height to
+       the board; Revision 101 took the stick out entirely,
+       so the board may also claim the height the stick's
+       20% share used to hold back — the max() below keeps
+       the old size as the floor and takes the bigger of
+       the two, so the board can only ever grow. On a tall
+       phone the width wins, so the board also bleeds edge
+       to edge below and gains there too. */
     .board-frame{
       /* Revision 70: the board is back to its full
          Revision 68 share. The message strip is an overlay
          hung off the frame now — it takes nothing out of
          the board, in this layout or any other */
-      width:min(100%, calc((var(--avail-h) * .68 - 10px) * 19 / 21 + 8px));
+      width:min(100%, max(calc((var(--avail-h) * .68 - 10px) * 19 / 21 + 8px), calc((var(--avail-h) - 216px) * 19 / 21 + 8px)));
       margin-inline:auto;
     }
-    .joystick-wrap{ margin-top:10px; }
-    .stick{ width:min(152px, 48vw, calc(var(--avail-h) * .20)); }
-    .stick .dir{ width:26px; height:26px; margin:-13px; }
-    .stick .dir svg{ width:19px; height:19px; }
-    .float-zone{ height:min(152px, calc(var(--avail-h) * .20)); }
   }
   @media (orientation:portrait) and (max-width:520px){
     /* locked fullscreen already runs edge to edge */
     html:not(.locked) .game-col{ margin-inline:-4px; }
     html:not(.locked) .game-col > :not(.board-frame){ margin-inline:4px; }
-    html:not(.locked) .game-col > .joystick-wrap{ margin-inline:auto; }
   }
   @media (orientation:portrait) and (max-width:940px) and (max-height:640px){
-    .float-zone-hint .ring{ width:36px; height:36px; margin-bottom:6px; }
-    .float-zone-hint b{ font-size:16px; }
-    .float-zone-hint span{ font-size:12px; margin-top:3px; }
   }
 
   /* ---------- sideways: board left, everything else beside it ----------
@@ -1468,7 +1361,6 @@ window.TrailView = (function(){
     /* the message strip lives on the sign row itself
        (Revision 73), so it needs no grid home here — the
        "strip" row stays empty */
-    html.land .game-col > .joystick-wrap{ grid-area:controls; }
     html.land .game-col > .controls-hint{ grid-area:hint; }
     html.land .game-col > .scoreboard{ grid-area:scores; }
 
@@ -1478,10 +1370,11 @@ window.TrailView = (function(){
        the maze came out a stamp beside a huge joystick area.
        Now the board is as tall as the screen allows, edge to
        edge, and only stops growing when all that is left is a
-       slim 176px control column — plenty for the score, the
-       sign, and a thumb, especially since the floating stick
-       also works right on the trail. The wooden frame thins
-       out too, so the wood isn't eating maze. */
+       slim 176px rail column — plenty for the score and the
+       sign. (Revision 101 emptied the old "controls" row of
+       that rail; the grid area stays in the template, unused,
+       and steering is a drag right on the trail.) The wooden
+       frame thins out too, so the wood isn't eating maze. */
     html.land .board-frame{
       padding:1px; border-radius:14px;
       /* Revision 73: the board runs to within 8px of the
@@ -1493,9 +1386,6 @@ window.TrailView = (function(){
                 calc(var(--stage-w, 100vw) - 192px
                      - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
     }
-    html.land .joystick-wrap{ margin:0; align-self:center; width:100%; }
-    html.land .stick{ width:clamp(104px, calc(var(--avail-h) - 238px), 176px); }
-    html.land .float-zone{ width:min(100%, 240px); height:clamp(104px, calc(var(--avail-h) - 238px), 168px); }
     html.land .controls-hint{ margin-top:14px; }
     html.land .scoreboard{ width:min(660px,100%); margin-inline:auto; }
     html.land .strip-msg.banner-msg .big{ font-size:clamp(19px,calc(var(--stage-h, 100vh) * .042),26px); }
@@ -1527,7 +1417,6 @@ window.TrailView = (function(){
     html.land-compact .journey{ margin:0 2px 4px; }
     html.land-compact .journey > span{ display:none; }
 
-    html.land-compact .joystick-wrap{ gap:6px; }
     html.land-compact .splash{ padding:10px; column-gap:16px; row-gap:8px; }
     html.land-compact .splash-art{ width:100%; }
     html.land-compact .splash-inner{ padding:0; }
@@ -1540,20 +1429,9 @@ window.TrailView = (function(){
     html.land-compact .splash-secondary{ min-height:42px; margin-top:8px; }
     html.land-compact .splash-fine{ display:none; }
     html.land-compact .splash-scroll{ margin-top:8px; padding:6px 12px; font-size:12px; }
-    html.land-compact .stick-word, html.land-compact .preview-tag{ display:none; }
-    html.land-compact .segmented button{ min-height:37px; padding:7px 11px; font-size:13.5px; gap:6px; }
-    html.land-compact .stick{ width:clamp(100px, calc(var(--avail-h) - 238px), 144px); }
-    html.land-compact .float-zone{ height:clamp(100px, calc(var(--avail-h) - 238px), 144px); border-radius:16px; }
-    html.land-compact .stick-label{ display:none; }  /* the hint line under the game still says it */
-    html.land-compact .float-zone-hint{ padding:0 14px; }
-    html.land-compact .float-zone-hint .ring{ width:34px; height:34px; margin-bottom:5px; }
-    html.land-compact .float-zone-hint .ring i{ width:16px; height:16px; }
-    html.land-compact .float-zone-hint b{ font-size:16px; }
-    html.land-compact .float-zone-hint span{ font-size:12px; margin-top:3px; line-height:1.32; }
 
-    /* the card stays on the board, so the stick switch beside
-       it is always reachable; the main button pins to the
-       bottom of the card if a save point makes it scroll */
+    /* the card stays on the board; the main button pins to
+       the bottom of the card if a save point makes it scroll */
     html.land-compact .overlay{ padding:9px; }
     html.land-compact .card{ padding:12px 15px 11px; border-radius:16px; }
     html.land-compact .card .mile{ font-size:9px; letter-spacing:.13em; }
@@ -1623,8 +1501,6 @@ window.TrailView = (function(){
   html.land-tight .game-col{ column-gap:10px; }
   html.land-tight .hud{ flex-wrap:wrap; }
   html.land-tight .iconbtn{ width:36px; height:36px; min-height:36px; }
-  html.land-tight .preview-tag{ display:none; }
-  html.land-tight .segmented button{ padding:7px 9px; font-size:12.5px; }
   html.land-tight .lives canvas{ width:17px; height:22px; }
 
   /* shortest stages: the small print goes before the maze does */
@@ -1635,10 +1511,9 @@ window.TrailView = (function(){
      matter how the phone is turned, so the page is never
      told about landscape and no stylesheet can react to it.
      This button turns the game itself instead: tap it, turn
-     the phone, and the board, score and stick are landscape,
-     filling the screen. The stick, the floating stick and
-     trail swipes are all read in the turned game's own
-     coordinates (gamePoint), so up is still up.
+     the phone, and the board, score and sign are landscape,
+     filling the screen. Trail swipes are read in the turned
+     game's own coordinates (gamePoint), so up is still up.
      ========================================================== */
   /* No button sits on the board itself: the corner phone
      icon that used to live top-right read as a stray
@@ -1673,8 +1548,8 @@ window.TrailView = (function(){
      and give the page its scroll back.
      ========================================================== */
   /* the gear menu: every setting in one small pop-up —
-     stick style, play sideways, lock full screen — in
-     plain words, out of the game's way until asked for */
+     play sideways, lock full screen — in plain words,
+     out of the game's way until asked for */
   .gear-menu{
     position:absolute; right:0; top:calc(100% + 8px); z-index:130;
     width:272px; max-width:calc(100vw - 20px); padding:12px; border-radius:16px;
@@ -1683,16 +1558,6 @@ window.TrailView = (function(){
     box-shadow:0 24px 50px rgba(18,58,109,.4);
   }
   .gear-menu[hidden]{ display:none; }
-  .gear-label{
-    font-size:10.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
-    color:#1e7fc2; margin:2px 2px 7px;
-  }
-  .gear-segmented{ width:100%; }
-  .gear-segmented button{
-    flex:1; justify-content:center; flex-wrap:wrap; padding:8px 6px;
-    color:var(--muted); font-size:13.5px;
-  }
-  .gear-segmented button[aria-pressed="true"]{ background:linear-gradient(180deg,#34d399,#0b7a4b); color:#ffffff; }
   .gear-item{
     margin-top:9px; width:100%; min-height:48px; cursor:pointer; text-align:left;
     display:flex; align-items:center; justify-content:space-between; gap:10px;
@@ -1702,7 +1567,7 @@ window.TrailView = (function(){
     -webkit-tap-highlight-color:transparent;
   }
   .gear-item:active{ background:#d6efff; }
-  .gear-item:focus-visible,.gear-segmented button:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .gear-item:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
   .gear-state{
     flex:0 0 auto; padding:3px 9px; border-radius:999px;
     background:#ffffff; color:var(--muted); border:1.5px solid #bde6ff;
@@ -1740,8 +1605,7 @@ window.TrailView = (function(){
   html.locked body{ position:fixed; left:0; right:0; width:100%; }
   html.locked .splash,
   html.locked aside, html.locked .revision-footer,
-  html.locked .controls-hint, html.locked .scoreboard,
-  html.locked .stick-label{ display:none; }
+  html.locked .controls-hint, html.locked .scoreboard{ display:none; }
   html.locked .game-col{ touch-action:none; }
   /* the start card may still need its own little scroll */
   html.locked .overlay{ touch-action:pan-y; }
@@ -1752,8 +1616,8 @@ window.TrailView = (function(){
   html.locked.land .wrap{ padding-bottom:4px; }
 
   /* locked upright: the game takes the whole screen and the
-     board is sized off what is left after the score, the sign
-     and the stick, so all of it is on screen
+     board is sized off what is left after the score and the
+     sign, so all of it is on screen
      at once and nothing can slide. The journey track sits
      this out — the HUD already says which section. */
   html.locked:not(.land):not(.sideways) .game-col{
@@ -1767,8 +1631,7 @@ window.TrailView = (function(){
       linear-gradient(180deg,#3db4ff 0%,#7ed6ff 38%,#c8f2ff 68%,#fff3b0 100%);
   }
   html.locked:not(.land):not(.sideways) .hud,
-  html.locked:not(.land):not(.sideways) .sign,
-  html.locked:not(.land):not(.sideways) .joystick-wrap{
+  html.locked:not(.land):not(.sideways) .sign{
     width:calc(100% - 8px); max-width:760px;
   }
   html.locked:not(.land):not(.sideways) .journey{ display:none; }
@@ -1776,24 +1639,17 @@ window.TrailView = (function(){
     margin-block:auto;
     /* Revision 70: full Revision 68 size again — the
        message strip overlays the dead space under the
-       frame, so board and stick share the locked screen
-       exactly as they did before the strip existed */
+       frame and takes nothing out of the board.
+       Revision 101: the stick's 140px share of the locked
+       screen is the board's now — only the score and the
+       sign sit above it, so the holdback is theirs alone */
     width:min(100%, max(240px,
-      calc((var(--avail-h) - 166px - min(140px, calc(var(--avail-h) * .175))) * 19 / 21 + 8px)));
-  }
-  html.locked:not(.land):not(.sideways) .joystick-wrap{ margin-top:8px; }
-  html.locked:not(.land):not(.sideways) .stick{
-    width:max(108px, min(140px, 44vw, calc(var(--avail-h) * .175)));
-  }
-  html.locked:not(.land):not(.sideways) .float-zone{
-    height:max(108px, min(140px, calc(var(--avail-h) * .175)));
+      calc((var(--avail-h) - 182px) * 19 / 21 + 8px)));
   }
   @media (min-width:941px){
     html.locked:not(.land):not(.sideways) .board-frame{
-      width:min(780px, 100%, max(260px, calc((var(--avail-h) - 344px) * 19 / 21 + 8px)));
+      width:min(780px, 100%, max(260px, calc((var(--avail-h) - 200px) * 19 / 21 + 8px)));
     }
-    html.locked:not(.land):not(.sideways) .stick{ width:168px; }
-    html.locked:not(.land):not(.sideways) .float-zone{ height:168px; }
   }
   /* the locked board is a touch smaller, so the start card
      trims down with it and its main button pins to the bottom
@@ -1855,7 +1711,7 @@ window.TrailView = (function(){
     /* board and rail travel together, centred as one group
        however wide the monitor gets */
     width:100%; margin-inline:auto;
-    max-width:calc((var(--avail-h) - 36px) * 19 / 21 + 390px);
+    max-width:calc((var(--avail-h) - 24px) * 19 / 21 + 390px);
     display:grid; align-items:start; column-gap:22px;
     grid-template-columns:minmax(0,1fr) 360px;
     grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
@@ -1879,14 +1735,13 @@ window.TrailView = (function(){
   /* the message strip lives on the sign row itself
      (Revision 73), so it needs no grid home here — the
      "strip" row stays empty */
-  html.desktop .game-col > .joystick-wrap{ grid-area:controls; }
   html.desktop .game-col > .controls-hint{ grid-area:hint; }
   html.desktop .game-col > .scoreboard{ grid-area:scores; }
   /* the maze is as tall as the screen allows; the rail is
      what is left, never the other way round */
   html.desktop .board-frame{
     justify-self:center;
-    width:min(100%, calc((var(--avail-h) - 36px) * 19 / 21 + 8px));
+    width:min(100%, calc((var(--avail-h) - 24px) * 19 / 21 + 8px));
   }
   /* the rail is 360px: score, best and section share the
      top row and the four buttons take their own row under
@@ -1917,10 +1772,6 @@ window.TrailView = (function(){
   html.desktop .sign .name{ font-size:22px; }
   html.desktop .sign .sub{ font-size:13.5px; }
   html.desktop .lives canvas{ width:30px; height:38px; }
-  html.desktop .joystick-wrap{ margin:0; align-self:center; width:100%; }
-  html.desktop .stick{ width:208px; }
-  html.desktop .float-zone{ width:100%; height:208px; }
-  html.desktop .stick-label{ font-size:13.5px; }
   html.desktop .controls-hint{
     margin-top:0; justify-content:flex-start; align-content:flex-end;
     gap:8px 16px; font-size:14px; line-height:1.5;
@@ -1940,7 +1791,7 @@ window.TrailView = (function(){
     html.desktop aside{ grid-template-columns:repeat(2,minmax(0,1fr)); }
     html.desktop .game-col{
       grid-template-columns:minmax(0,1fr) 320px;
-      max-width:calc((var(--avail-h) - 36px) * 19 / 21 + 350px);
+      max-width:calc((var(--avail-h) - 24px) * 19 / 21 + 350px);
     }
   }
 
@@ -1980,15 +1831,11 @@ window.TrailView = (function(){
     width:min(100%, calc((var(--avail-h) - 32px) * 19 / 21 + 8px));
   }
   html.desktop.locked:not(.land):not(.sideways) .hud,
-  html.desktop.locked:not(.land):not(.sideways) .sign,
-  html.desktop.locked:not(.land):not(.sideways) .joystick-wrap{
+  html.desktop.locked:not(.land):not(.sideways) .sign{
     width:100%; max-width:none;
   }
   html.desktop.locked:not(.land):not(.sideways) .journey{ display:flex; }
   html.desktop.locked .controls-hint{ display:flex; margin-bottom:62px; }
-  html.desktop.locked .stick-label{ display:block; }
-  html.desktop.locked:not(.land):not(.sideways) .stick{ width:208px; }
-  html.desktop.locked:not(.land):not(.sideways) .float-zone{ height:208px; }
   html.desktop.locked:not(.land) .card{ padding:24px 26px 22px; }
   html.desktop.locked:not(.land) .card h1{ font-size:46px; }
   html.desktop.locked:not(.land) .strip{ margin-top:10px; }
@@ -1996,25 +1843,21 @@ window.TrailView = (function(){
   html.desktop.locked:not(.land) .strip canvas.wide{ width:72px; }
   html.desktop.locked:not(.land) .card .tramily-line{ display:block; }
   html.desktop.locked:not(.land) .card p{ font-size:16.5px; line-height:1.45; margin-top:10px; }
-  /* a short desktop window: the rail trims so board, stick
-     and keys still share the screen */
+  /* a short desktop window: the rail trims so the board
+     and the keys still share the screen */
   @media (max-height:720px){
-    html.desktop .stick{ width:176px; }
-    html.desktop .float-zone{ height:176px; }
-    html.desktop.locked:not(.land):not(.sideways) .stick{ width:176px; }
-    html.desktop.locked:not(.land):not(.sideways) .float-zone{ height:176px; }
-    html.desktop.locked .stick-label{ display:none; }
     html.desktop .iconbtn{ width:42px; height:42px; min-height:42px; }
     html.desktop .stat .v{ font-size:21px; }
     html.desktop .controls-hint{ font-size:13px; gap:6px 12px; }
   }
 
   /* ---------- tablet upright (iPad / Android portrait) ----------
-     Board near the full width, stick sized for the bigger
-     screen, panels two abreast below. The journey track
-     sits out here as it does locked — the sign and the
-     section stat already say where you are — so board,
-     score and stick share one screen. */
+     Board near the full width, panels two abreast below.
+     The journey track sits out here as it does locked —
+     the sign and the section stat already say where you
+     are — so board and score share one screen. (Revision
+     101: the 392px this rule once held back was mostly a
+     208px stick; that height is the board's now.) */
   html.tablet:not(.land) .wrap{
     max-width:none; grid-template-columns:minmax(0,1fr);
     padding:14px 18px 30px; gap:18px;
@@ -2024,10 +1867,8 @@ window.TrailView = (function(){
   html.tablet:not(.land) .journey{ display:none; }
   html.tablet:not(.land) .board-frame{
     margin-inline:auto;
-    width:min(100%, calc((var(--avail-h) - 392px) * 19 / 21 + 8px));
+    width:min(100%, calc((var(--avail-h) - 176px) * 19 / 21 + 8px));
   }
-  html.tablet:not(.land) .stick{ width:208px; }
-  html.tablet:not(.land) .float-zone{ height:208px; }
   html.tablet:not(.land) .scoreboard{ width:min(760px,100%); margin-inline:auto; }
   html.tablet:not(.land) aside{
     display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
@@ -2036,19 +1877,12 @@ window.TrailView = (function(){
   /* locked upright on a tablet: board as wide and tall as
      the stack allows, score and sign stretched to match */
   html.tablet.locked:not(.land):not(.sideways) .hud,
-  html.tablet.locked:not(.land):not(.sideways) .sign,
-  html.tablet.locked:not(.land):not(.sideways) .joystick-wrap{
+  html.tablet.locked:not(.land):not(.sideways) .sign{
     max-width:940px;
   }
   html.tablet.locked:not(.land):not(.sideways) .board-frame{
     width:min(100%, 940px,
-      calc((var(--avail-h) - 166px - 196px) * 19 / 21 + 8px));
-  }
-  html.tablet.locked:not(.land):not(.sideways) .stick{
-    width:min(196px, calc(var(--avail-h) * .2));
-  }
-  html.tablet.locked:not(.land):not(.sideways) .float-zone{
-    height:min(196px, calc(var(--avail-h) * .2));
+      calc((var(--avail-h) - 166px - 28px) * 19 / 21 + 8px));
   }
   html.tablet.locked:not(.land) .card{ width:min(500px,100%); padding:20px 22px 18px; }
   html.tablet.locked:not(.land) .card h1{ font-size:38px; }
@@ -2060,7 +1894,7 @@ window.TrailView = (function(){
   /* ---------- tablet sideways ----------
      The sideways layout already gives the board the full
      height; on a tablet the rail beside it is wide, so
-     the score, sign and stick grow into it instead of
+     the score and sign grow into it instead of
      staying phone-sized in the corner of a big screen. */
   html.tablet.land .wrap{ padding:10px 16px 26px; }
   html.tablet.land .game-col{ column-gap:20px; }
@@ -2074,12 +1908,6 @@ window.TrailView = (function(){
   html.tablet.land .sign .name{ font-size:21px; }
   html.tablet.land .sign .sub{ font-size:13.5px; }
   html.tablet.land .lives canvas{ width:29px; height:37px; }
-  html.tablet.land .stick{ width:clamp(184px, calc(var(--avail-h) * .27), 228px); }
-  html.tablet.land .float-zone{
-    width:min(100%, 320px);
-    height:clamp(184px, calc(var(--avail-h) * .27), 228px);
-  }
-  html.tablet.land .stick-label{ font-size:13.5px; }
   html.tablet.land .card{ width:min(470px,100%); }
   @media (min-width:1100px){
     html.tablet.land aside{ grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -2120,25 +1948,13 @@ window.TrailView = (function(){
   }
   html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .board-frame{
     padding:1px; border-width:1px; border-radius:14px;
-    width:min(100%, calc((var(--avail-h) - 200px) * 19 / 21 + 4px));
-  }
-  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .stick{
-    width:max(108px, min(132px, 44vw, calc(var(--avail-h) * .16)));
-  }
-  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .float-zone{
-    height:max(108px, min(132px, calc(var(--avail-h) * .16)));
+    width:min(100%, calc((var(--avail-h) - 152px) * 19 / 21 + 4px));
   }
   html.locked.land:not(.desktop):not(.tablet) .wrap{
     padding:2px max(4px, env(safe-area-inset-right, 0px)) 2px max(4px, env(safe-area-inset-left, 0px));
   }
   html.locked.land:not(.sideways):not(.desktop):not(.tablet) .game-col{
     height:calc(var(--avail-h) - 4px);
-  }
-  html.locked.land:not(.desktop):not(.tablet) .stick{
-    width:clamp(100px, calc(var(--avail-h) - 246px), 168px);
-  }
-  html.locked.land:not(.desktop):not(.tablet) .float-zone{
-    height:clamp(100px, calc(var(--avail-h) - 246px), 160px);
   }
   /* ===== integrated intro: styles transplanted from the approved preview, iv- renamed and #introOverlay scoped ===== */
 /* ---------- STAGE ---------- */
@@ -4099,7 +3915,7 @@ window.TrailView = (function(){
           <svg id="ic-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
           <svg id="ic-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
         </button>
-        <button class="iconbtn" id="btn-gear" aria-label="Game settings: joystick style, play sideways, lock full screen" aria-haspopup="true" aria-expanded="false">
+        <button class="iconbtn" id="btn-gear" aria-label="Game settings: play sideways, lock full screen" aria-haspopup="true" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M19.80 12.00 L19.72 13.10 L21.92 14.38 L21.36 16.05 L18.84 15.76 L17.52 17.52 L16.68 18.24 L17.33 20.70 L15.75 21.48 L14.18 19.49 L12.00 19.80 L10.90 19.72 L9.62 21.92 L7.95 21.36 L8.24 18.84 L6.48 17.52 L5.76 16.68 L3.30 17.33 L2.52 15.75 L4.51 14.18 L4.20 12.00 L4.28 10.90 L2.08 9.62 L2.64 7.95 L5.16 8.24 L6.48 6.48 L7.32 5.76 L6.67 3.30 L8.25 2.52 L9.82 4.51 L12.00 4.20 L13.10 4.28 L14.38 2.08 L16.05 2.64 L15.76 5.16 L17.52 6.48 L18.24 7.32 L20.70 6.67 L21.48 8.25 L19.49 9.82 Z M8.6 12 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z"/></svg>
         </button>
         <button class="iconbtn" id="btn-restart" aria-label="Restart game">
@@ -4111,11 +3927,6 @@ window.TrailView = (function(){
         </button>
       </div>
       <div class="gear-menu" id="gear-menu" hidden role="menu" aria-label="Game settings">
-        <div class="gear-label">Joystick</div>
-        <div class="segmented gear-segmented" role="group" aria-label="Joystick style">
-          <button id="ctl-fixed" type="button" aria-pressed="true">Fixed<span class="stick-word">&nbsp;stick</span></button>
-          <button id="ctl-floating" type="button" aria-pressed="false">Floating<span class="stick-word">&nbsp;stick</span> <span class="preview-tag">Preview</span></button>
-        </div>
         <button class="gear-item" id="gear-sideways" type="button"><span id="gear-sideways-label">Play sideways</span><span class="gear-state" id="gear-sideways-state">Off</span></button>
         <button class="gear-item" id="gear-lock" type="button"><span id="gear-lock-label">Lock full screen</span><span class="gear-state" id="gear-lock-state">Off</span></button>
         <p class="gear-note">Starting a hike locks the screen by itself, so the game can&rsquo;t slide around under your thumb. The orange Unlock button in the corner gets you out.</p>
@@ -4138,7 +3949,7 @@ window.TrailView = (function(){
            SECTION DONE! banners — shows here as a pill over
            the middle of the row Jimmy pointed at (section
            name, hikers remaining), never on the board and
-           never down by the joystick. The row already
+           never down below it. The row already
            exists, so the board keeps its full size; when
            the message fades, the sign shows through again. -->
       <div class="message-strip" id="message-strip" aria-hidden="true"></div>
@@ -4288,7 +4099,7 @@ window.TrailView = (function(){
                 <button class="no" id="ov-confirm-no" type="button">Keep my save</button>
               </div>
             </div>
-            <div class="fine" id="ov-fine">Drag the joystick, swipe the trail, or use the arrow keys</div>
+            <div class="fine" id="ov-fine">Drag on the trail to steer, or use the arrow keys</div>
           </div>
           <!-- Revision 97: pinned scroll hint, first for the
                journal screen; Revision 100: every overlay card
@@ -4340,31 +4151,13 @@ window.TrailView = (function(){
       </div>
     </div>
 
-    <div class="joystick-wrap">
-      <div class="stick" id="stick" role="application" aria-label="Joystick. Drag left, right, up or down to steer Hogg Country around the switchbacks.">
-        <span class="north" aria-hidden="true">N</span>
-        <span class="dir" data-dir="up" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></span>
-        <span class="dir" data-dir="down" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
-        <span class="dir" data-dir="left" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
-        <span class="dir" data-dir="right" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
-        <div class="knob" id="knob" aria-hidden="true"><i></i></div>
-      </div>
-      <div class="float-zone" id="float-zone" role="application" aria-label="Floating joystick area. Touch anywhere in here and the stick appears under your thumb; drag left, right, up or down to steer." hidden>
-        <div class="float-zone-hint" aria-hidden="true">
-          <div class="ring"><i></i></div>
-          <b>Touch anywhere</b>
-          <span>The stick appears under your thumb — here, or right on the trail.</span>
-        </div>
-      </div>
-      <div class="stick-label" id="stick-label"><b>Drag the stick</b> — point it where you're headed and hold it; the corners take themselves</div>
-    </div>
-    <div class="floating-stick" id="floating-stick" aria-hidden="true" hidden>
-      <span class="dir" data-dir="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></span>
-      <span class="dir" data-dir="down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
-      <span class="dir" data-dir="left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>
-      <span class="dir" data-dir="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
-      <div class="floating-knob" id="floating-knob"><i></i></div>
-    </div>
+    <!-- Revision 101: the on-screen stick is gone. Jimmy has
+         never steered with it — he drags his finger right on
+         the trail (the swipe handler on the canvas), so the
+         stick, its floating twin and the touch box all came
+         out, and the height they were holding is the board's
+         now. Keyboard and controller steering never touched
+         the stick and are unchanged. -->
 
     <button id="btn-unlock" type="button" aria-label="Exit full screen and unlock the page"><span class="x" aria-hidden="true">&#10005;</span> Unlock</button>
 
@@ -4372,12 +4165,12 @@ window.TrailView = (function(){
       <span class="kb"><span class="key">←</span> <span class="key">↑</span> <span class="key">↓</span> <span class="key">→</span> or <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> to hike</span>
       <span class="kb"><span class="key">Space</span> start / continue</span>
       <span class="kb"><span class="key">P</span> or <span class="key">Esc</span> pause</span>
-      <span class="mouse-hint">Or click and drag right on the trail — the stick appears under your mouse</span>
+      <span class="mouse-hint">Or click and drag right on the trail to steer</span>
       <span class="kb"><span class="key">M</span> sound</span>
       <span class="kb"><span class="key">F</span> lock full screen</span>
-      <span id="trail-hint">You can also swipe the trail · the green tunnel off each side wraps around</span>
+      <span id="trail-hint">Drag or swipe the trail to steer · the green tunnel off each side wraps around</span>
       <span>Game controller? An Xbox controller (or similar) works too — connect it by Bluetooth or USB-C and steer with the stick or D-pad</span>
-      <span>The gear button up top holds the stick style, sideways and the lock</span>
+      <span>The gear button up top holds sideways play and the full-screen lock</span>
     </div>
 
     <section class="panel scoreboard" aria-label="All-time scoreboard">
@@ -4418,7 +4211,7 @@ window.TrailView = (function(){
             </div>
           </div>
           <div class="ds">Jimmy Hogg, who thru-hiked the Appalachian Trail from Georgia to Maine in 2026. Gray beard, gray cap, no glasses — pickle shorts to start, then the navy rocket-popsicle pair from Rocksylvania all the way to Katahdin. Gold ring under him and a white blaze on his pack, bigger than everybody so you can find yourself mid-chase.</div>
-          <div class="help">That&rsquo;s you — steer him with the stick, follow the white blazes</div>
+          <div class="help">That&rsquo;s you — steer him with a drag on the trail, follow the white blazes</div>
         </div>
       </div>
       <div id="tramily"></div>
@@ -4456,7 +4249,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 100</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 101</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4465,7 +4258,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 100;
+var GAME_REVISION = 101;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -4903,7 +4696,7 @@ var THEMES = [
     state:"Georgia", mile:0, shelter:"Springer Mountain Shelter", shelterShort:"Springer Mountain Shelter",
     camps:["Three Forks","Hawk Mountain"],
     landmarks:"The summit plaque on Springer, Long Creek Falls, and Blood Mountain — the highest point on Georgia's AT — before the trail walks right through Mountain Crossings at Neel Gap.",
-    pace:"Sleepy. Learn the blazes and the stick.",
+    pace:"Sleepy. Learn the blazes and the corners.",
     maze:0, decor:"snow", air:"snow", step:"snowpuff", dot:"#29a8e0",
     path:"#eef7ff", path2:"#dbeeff", speck:"rgba(30,130,200,.45)", speck2:"rgba(255,255,255,.95)",
     edge:"#4a90d9", top:"#ffffff", top2:"#e8f7ff", rim:"rgba(255,255,255,.95)",
@@ -9701,8 +9494,9 @@ function moveEntity(e, dist, onCentre){
    long enough to push early and take the corner, short
    enough that a stale tap can't ambush you two corners
    later and send you somewhere you never meant to go.
-   Holding the stick (or a key) the way you want to go
-   keeps it armed the whole time; see updatePlayer. */
+   Holding a key, a pad stick or a dragging finger the
+   way you want to go keeps it armed the whole time;
+   see updatePlayer. */
 var WANT_WINDOW=.55;
 function setWant(name){
   var p=G.player; if(!p) return;
@@ -9717,7 +9511,7 @@ function setWant(name){
    like the stick was arguing with you. Now Hogg Country can
    start a turn up to half a tile before the corner
    or half a tile past it, and he drifts diagonally onto the
-   new centreline instead of teleporting. Hold the stick the
+   new centreline instead of teleporting. Hold the turn the
    way you want to go and the switchback takes itself. */
 function playerStep(p, step){
   if(p.want && p.want!==p.dir && p.wantT<=0) p.want=p.dir;   /* stale turn, forgotten */
@@ -9759,14 +9553,11 @@ function updatePlayer(dt){
   var speed = sp.player * (G.fright>0?1.05:1)
             * (hasCompanion("cadence")?1.08:1)          /* Cadence sets the pace */
             * (G.rideT>0?1.34:1) * boostF;
-  /* holding the stick the way you want to go keeps the
-     turn armed; letting go starts the short countdown */
-  if(typeof stickDir!=="undefined" && stickDir && p.want &&
-     stickDir===p.want.name &&
-     ((typeof stickLive!=="undefined" && stickLive) ||
-      (typeof floatState!=="undefined" && floatState)))
-    p.wantT=WANT_WINDOW;
-  else if(p.wantT>0) p.wantT-=dt;
+  /* holding a turn in — a held key, a held pad stick, a
+     finger still dragging — re-arms it through setWant
+     every moment it is held; letting go starts the short
+     countdown */
+  if(p.wantT>0) p.wantT-=dt;
   var before={x:p.x,y:p.y};
   var dist=speed*dt, guard=0;
   while(dist>1e-6 && guard++<60 && G.state==="playing"){
@@ -11022,7 +10813,7 @@ function announce(msg){ $("live").textContent=msg; }
    when it frees up. Each message fades after its own
    normal display time — a banner (ms Infinity) stays
    until the game itself hides it. Nothing ever lands on
-   the maze or down by the joystick, and the overlay takes
+   the maze or down below it, and the overlay takes
    no space, so the board keeps its full size. */
 var stripBox=null, stripShown=[], stripQueue=[];
 function stripContainer(){ if(!stripBox) stripBox=$("message-strip"); return stripBox; }
@@ -12509,14 +12300,14 @@ function showOverlay(mode){
     renderSavePoint("Save point");
     $("ov-btn").textContent="Continue · Section "+checkpoint.level;
     setAlt("New game — restart from Springer", askRestartFromSpringer);
-    $("ov-fine").textContent="The all-time scoreboard is under the joystick";
+    $("ov-fine").textContent="The all-time scoreboard is just below the game";
   } else if(mode==="menu"){
     $("ov-mile").textContent = MONTH_THEME.mile;
     $("ov-title").innerHTML='Hogg <span class="blaze-word">Country</span>';
     $("ov-text").innerHTML="Hike Jimmy &ldquo;Hogg Country&rdquo; Hogg's <b>2,198 miles</b>, Georgia to Maine. Your <b>tramily is out there waiting</b> — hike to them and they'll fall in behind you. Keep an eye out for the <b>deer, goats and moose</b>. <b>"+(MONTH_THEME.goodHatOne.charAt(0).toUpperCase()+MONTH_THEME.goodHatOne.slice(1))+"</b> is a friend; <b>"+MONTH_THEME.badHatOne+"</b> is a critter. The hat colors tell them apart, and a <b>red ring</b> under a critter means don&rsquo;t touch. <b>Gold ring and a &hearts;</b> is a friend. Grab a <b>bear-spray can</b> in a corner and every critter turns blue and edible until the spray bar runs out." +
       MONTH_THEME.overlay;
     $("ov-btn").textContent="Start at Springer";
-    $("ov-fine").textContent="Clear a section and your progress saves · scoreboard under the joystick";
+    $("ov-fine").textContent="Clear a section and your progress saves · the scoreboard is just below the game";
   } else if(mode==="summit"){
     setJournalPhoto(JOURNAL[THEMES.length-1]);
     $("ov-mile").textContent="Mount Katahdin · 5,269 feet · mile 2,198";
@@ -12909,7 +12700,6 @@ document.addEventListener("keydown",function(e){
     e.preventDefault();
     Sound.init();
     setWant(KEYMAP[e.key]);
-    flashPad(KEYMAP[e.key]);
     return;
   }
   if(e.repeat) return;   /* holding P or Space is one press, not twenty */
@@ -12952,10 +12742,10 @@ document.addEventListener("keydown",function(e){
    is polled once a frame inside the game loop below; no
    extra timers. The left stick (dead zone .35, so a
    resting thumb can't drift the hiker) and the D-pad feed
-   the very same setWant() the arrow keys and the touch
-   stick use: whoever steered last is who the hiker
+   the very same setWant() the arrow keys and the trail
+   swipe use: whoever steered last is who the hiker
    listens to, and holding the pad's stick keeps the turn
-   armed exactly like holding the touch stick does. A is
+   armed, re-asked through setWant() every frame. A is
    the big button — start, continue, skip a story — and
    Start is the trail break, same as the pause button. */
 var padDir=null, padBtnA=false, padBtnStart=false;
@@ -12980,8 +12770,6 @@ function pollGamepad(){
                                          : (ay>0?"down":"up");
     }
     if(dir){
-      if(dir!==padDir) flashPad(dir);
-      else showDir(dir);
       setWant(dir);
       padDir=dir;
     } else padDir=null;
@@ -13016,13 +12804,12 @@ function pollGamepad(){
    Upright, a thumb's screen coordinates are the game's.
    Turned sideways by hand (see TrailView in the head), the
    game is rotated 90 degrees inside an upright screen, so
-   screen coordinates would steer a quarter-turn wrong and
-   the floating stick would land nowhere near the thumb.
+   screen coordinates would steer a quarter-turn wrong.
    gamePoint() reads every thumb in the game's own
    coordinates: the turned game's top-left corner sits at
    the top-right of its screen box, its right runs down the
-   screen and its down runs left. Both sticks and the trail
-   swipe go through here, so up is up either way round. */
+   screen and its down runs left. The trail swipe goes
+   through here, so up is up either way round. */
 var gameCol=document.querySelector(".game-col"), stageRect=null;
 window.addEventListener("resize",function(){ stageRect=null; });
 document.addEventListener("pointerdown",function(){ stageRect=null; },true);
@@ -13046,7 +12833,7 @@ function toggleSideways(e){
     var anchor=((e && e.pageY)||0) + Math.max(0,(view.viewH/2)-90);
     window.TrailView.setManual(true, anchor);
     stageRect=null; fitCanvas();
-    announce("Landscape. Turn your phone sideways — board on the left, stick on the right. The gear menu brings it back upright.");
+    announce("Landscape. Turn your phone sideways — board on the left, score and sign on the right. The gear menu brings it back upright.");
   }
   syncChrome();
 }
@@ -13186,7 +12973,7 @@ function onFullscreenChange(){
 document.addEventListener("fullscreenchange",onFullscreenChange);
 document.addEventListener("webkitfullscreenchange",onFullscreenChange);
 /* ---------- the gear menu ----------
-   Stick style, sideways and the lock, in one small pop-up
+   Sideways and the lock, in one small pop-up
    off the gear button. Opening it mid-hike holds the
    critters still — nobody should get caught changing a
    setting — and closing it lets the hike run again. */
@@ -13309,233 +13096,25 @@ function disarmScrollLock(){
   document.removeEventListener("gesturestart",holdGesture);
 }
 
-/* ---------- the joystick ----------
-   One stick in the middle, under your thumb. Steering reads
-   the thumb's MOTION, not just where it sits: the old stick
-   used fixed 45-degree sectors around the centre, so with
-   the stick held out at the edge (about 60px from centre on
-   a phone) a turn needed some 60px of thumb travel just to
-   cross the diagonal — the corner was long gone. Now:
-
-     dead zone          5px from centre (was 8)
-     first push         registers at 5px from centre
-     a turn             8px of thumb travel in the new
-                        direction, wherever the thumb is
-     an about-face      16px back the other way, or the
-                        moment the thumb crosses centre
-     back to centre     stick re-arms, next push is fresh
-
-   The direction goes into p.want the instant the touch
-   moves — no timers, no animation in the way. Holding the
-   stick that way keeps the turn armed for the corner;
-   let go and it stays armed a short window, then it's
-   forgotten, so an old tap never steers you by surprise.
-   Corners still take themselves up to half a tile either
-   side of the centre. */
-var stick=$("stick"), knob=$("knob"), stickDir=null, stickLive=false, knobTimer=null;
-var stickRect=null, stickRef=null;
-var STICK_DEAD=5, STICK_TURN=8, STICK_REVERSE=16;
-/* both sticks light the same chevrons: one steering brain,
-   two places for it to live */
-var dirEls=Array.prototype.slice.call(
-  document.querySelectorAll(".stick .dir, .floating-stick .dir"));
-function showDir(name){
-  dirEls.forEach(function(el){ el.classList.toggle("on",el.dataset.dir===name); });
-}
-function moveKnob(x,y){
-  knob.style.transform="translate(calc(-50% + "+x+"px), calc(-50% + "+y+"px))";
-}
-function flashPad(name){
-  /* keyboard and swipe still move the stick, so you can see it */
-  showDir(name);
-  if(stickLive) return;
-  var d=DIRS[name], r=stick.getBoundingClientRect().width*.24;
-  moveKnob(d.x*r,d.y*r);
-  if(knobTimer) clearTimeout(knobTimer);
-  knobTimer=setTimeout(function(){ if(!stickLive){ moveKnob(0,0); showDir(null); } },220);
-}
-function sectorOf(dx,dy){
-  return Math.abs(dx)>=Math.abs(dy) ? (dx>0?"right":"left") : (dy>0?"down":"up");
-}
-function applyStickDir(name){
-  if(name!==stickDir){ stickDir=name; showDir(name); }
-  setWant(name);
-}
-/* The steering itself, shared word for word by the fixed
-   stick and the floating one: x,y is the thumb, dx,dy is
-   the thumb measured from wherever the stick's centre is
-   right now. Same 5px dead zone, same 8px turn, same
-   buffered corners — the floating stick is a different
-   place to put your thumb, not a different feel. */
-function steerFromStick(x,y,dx,dy){
-  if(Math.hypot(dx,dy)<STICK_DEAD){
-    /* back at centre: re-arm, so the next push reads fresh.
-       The hiker keeps the last direction he was given. */
-    stickDir=null; stickRef=null; showDir(null);
-    return;
-  }
-  if(!stickDir){
-    applyStickDir(sectorOf(dx,dy));
-    stickRef={x:x,y:y};
-    return;
-  }
-  if(!stickRef) stickRef={x:x,y:y};
-  var mx=x-stickRef.x, my=y-stickRef.y;
-  var moved=Math.hypot(mx,my);
-  if(moved<STICK_TURN) return;             /* jitter, not a turn */
-  var cand=sectorOf(mx,my);
-  if(cand===stickDir){
-    stickRef={x:x,y:y};                    /* keep the reference under the thumb */
-    return;
-  }
-  if(OPP[stickDir]===cand){
-    /* easing off the stick is not an about-face: a reversal
-       takes 16px of travel back, or crossing the centre */
-    var d=DIRS[stickDir], crossed=(dx*d.x+dy*d.y)<=0;
-    if(moved<STICK_REVERSE && !crossed) return;
-  }
-  stickRef={x:x,y:y};
-  applyStickDir(cand);
-}
-function stickTo(e){
-  /* rect cached on touch-down: no layout read per move event */
-  var r=stickRect||stick.getBoundingClientRect();
-  var pt=gamePoint(e.clientX,e.clientY);
-  var c=gamePoint(r.left+r.width/2, r.top+r.height/2);
-  var dx=pt.x-c.x, dy=pt.y-c.y;
-  var dist=Math.hypot(dx,dy), max=r.width*.285;
-  var k=dist>max ? max/dist : 1;
-  moveKnob(dx*k,dy*k);
-  steerFromStick(pt.x,pt.y,dx,dy);
-}
-stick.addEventListener("pointerdown",function(e){
-  e.preventDefault();
-  Sound.init();
-  stickLive=true; stickDir=null; stickRef=null;
-  stickRect=stick.getBoundingClientRect();
-  stick.classList.add("dragging");
-  if(knobTimer) clearTimeout(knobTimer);
-  try{ stick.setPointerCapture(e.pointerId); }catch(err){}
-  stickTo(e);
-});
-stick.addEventListener("pointermove",function(e){
-  if(!stickLive) return;
-  e.preventDefault();
-  stickTo(e);
-});
-["pointerup","pointercancel"].forEach(function(ev){
-  stick.addEventListener(ev,function(){
-    stickLive=false; stickDir=null; stickRef=null; stickRect=null;
-    stick.classList.remove("dragging");
-    moveKnob(0,0); showDir(null);
-  });
-});
-stick.addEventListener("contextmenu",function(e){ e.preventDefault(); });
-
-/* ---------- the floating stick (preview) ----------
-   The dynamic virtual joystick from Vampire Survivors and
-   Brawl Stars, here to be tried before anybody commits to
-   it. There is no stick sitting on the page: touch down
-   anywhere in the touch box — or right on the trail — and
-   the base appears centred on your thumb, so you never
-   have to look for it or reach for it. Drag and the knob
-   tracks your thumb inside the ring; drag past the ring
-   and the whole base follows along behind your thumb, so
-   the stick can never get left behind in a corner. Let go
-   and it vanishes. Steering is steerFromStick(), the exact
-   tuning the fixed stick uses. The game always opens on
-   the fixed stick — this one is only on when it is picked
-   from the gear menu. */
-var controlMode="fixed";
-var floatZone=$("float-zone"), floatEl=$("floating-stick"), floatKnob=$("floating-knob");
-var floatState=null, FLOAT_RADIUS=28;  /* matches the smaller 94px base */
-function placeFloating(dx,dy){
-  floatEl.style.transform="translate("+floatState.ox+"px,"+floatState.oy+"px)";
-  floatKnob.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))";
-}
-function startFloating(e){
-  if(floatState) return;                   /* one thumb runs the stick */
-  var pt=gamePoint(e.clientX,e.clientY);
-  floatState={ id:e.pointerId, ox:pt.x, oy:pt.y };
-  stickDir=null; stickRef=null; showDir(null);
-  if(knobTimer) clearTimeout(knobTimer);
-  floatEl.hidden=false;
-  placeFloating(0,0);
-  window.addEventListener("pointermove",floatMoveHandler,{passive:false});
-}
-function moveFloating(e){
-  if(!floatState || e.pointerId!==floatState.id) return;
-  var pt=gamePoint(e.clientX,e.clientY);
-  var dx=pt.x-floatState.ox, dy=pt.y-floatState.oy;
-  var dist=Math.hypot(dx,dy);
-  if(dist>FLOAT_RADIUS){
-    /* the base follows the thumb instead of anchoring it */
-    var excess=dist-FLOAT_RADIUS;
-    floatState.ox+=dx/dist*excess;
-    floatState.oy+=dy/dist*excess;
-    dx=pt.x-floatState.ox; dy=pt.y-floatState.oy;
-  }
-  placeFloating(dx,dy);
-  steerFromStick(pt.x,pt.y,dx,dy);
-}
-function floatMoveHandler(e){
-  if(!floatState) return;
-  e.preventDefault();
-  moveFloating(e);
-}
-function endFloating(){
-  window.removeEventListener("pointermove",floatMoveHandler,{passive:false});
-  floatState=null;
-  floatEl.hidden=true;
-  stickDir=null; stickRef=null; showDir(null);
-}
-floatZone.addEventListener("pointerdown",function(e){
-  e.preventDefault();
-  Sound.init();
-  startFloating(e);
-});
-floatZone.addEventListener("contextmenu",function(e){ e.preventDefault(); });
-["pointerup","pointercancel"].forEach(function(ev){
-  window.addEventListener(ev,function(e){
-    if(floatState && e.pointerId===floatState.id) endFloating();
-  });
-});
-
-function setControlMode(mode){
-  controlMode=mode;
-  endFloating();
-  stickLive=false; stickDir=null; stickRef=null; stickRect=null;
-  stick.classList.remove("dragging"); moveKnob(0,0); showDir(null);
-  stick.hidden = mode!=="fixed";
-  floatZone.hidden = mode!=="floating";
-  $("ctl-fixed").setAttribute("aria-pressed", mode==="fixed"?"true":"false");
-  $("ctl-floating").setAttribute("aria-pressed", mode==="floating"?"true":"false");
-  if(mode==="floating"){
-    $("stick-label").innerHTML="<b>Floating stick — preview.</b> It comes to your thumb, follows if you drag far, and vanishes when you let go. The game still opens on the fixed stick; this is here to try.";
-    $("trail-hint").textContent="Touch the trail itself and the stick appears right there · the green tunnel off each side wraps around";
-    announce("Floating stick preview. Touch anywhere in the box or on the trail and drag.");
-  } else {
-    $("stick-label").innerHTML="<b>Drag the stick</b> — point it where you're headed and hold it; the corners take themselves";
-    $("trail-hint").textContent="You can also swipe the trail · the green tunnel off each side wraps around";
-    announce("Fixed stick.");
-  }
-}
-onTap($("ctl-fixed"),function(){ setControlMode("fixed"); closeGearMenu(); });
-onTap($("ctl-floating"),function(){ setControlMode("floating"); closeGearMenu(); });
-
-/* swipe anywhere on the trail */
+/* ---------- steering by hand (Revision 101) ----------
+   The on-screen stick is gone — Jimmy never used it. He
+   steers the way the swipe handler below has always let
+   him: a finger down on the trail, dragged toward the
+   turn, and the turn queues through setWant() exactly as
+   it did beside the stick. The stick's own handlers, the
+   floating stick and the fixed/floating switch all came
+   out with it; the keys and the controller pad never went
+   through the stick and are untouched. */
+/* swipe anywhere on the trail — the one touch control
+   (Revision 101): a finger (or a mouse) down on the maze
+   and dragged toward the turn, and the turn queues
+   through setWant() with the same 7px threshold and the
+   same hand-off point to point, exactly as it worked
+   beside the stick */
 var swipe=null;
 canvas.addEventListener("pointerdown",function(e){
   if(e.pointerType==="mouse" && e.button!==0) return;
   Sound.init();
-  if(controlMode==="floating" || e.pointerType==="mouse"){
-    /* the stick comes to the thumb — or to the mouse cursor
-       on a desktop, even mid-maze, same steering either way */
-    e.preventDefault();
-    swipe=null;
-    startFloating(e);
-    return;
-  }
   swipe=gamePoint(e.clientX,e.clientY);
   canvas.setPointerCapture && e.pointerId!==undefined && canvas.setPointerCapture(e.pointerId);
 });
@@ -13545,7 +13124,7 @@ canvas.addEventListener("pointermove",function(e){
   var dx=pt.x-swipe.x, dy=pt.y-swipe.y;
   if(Math.abs(dx)<7 && Math.abs(dy)<7) return;
   var name = Math.abs(dx)>Math.abs(dy) ? (dx>0?"right":"left") : (dy>0?"down":"up");
-  setWant(name); flashPad(name);
+  setWant(name);
   swipe=pt;
 });
 ["pointerup","pointercancel"].forEach(function(ev){
@@ -13553,20 +13132,19 @@ canvas.addEventListener("pointermove",function(e){
 });
 canvas.addEventListener("contextmenu",function(e){ e.preventDefault(); });
 
-/* On a phone the board and the stick are sized to fit one
-   screen together, portrait or sideways. Starting a hike
-   settles the page the smallest amount that puts both in
-   view, so nobody is scrolling for the stick mid-maze.
+/* On a phone the board is sized to fit the screen,
+   portrait or sideways. Starting a hike settles the page
+   the smallest amount that puts the whole board in view,
+   so nobody is scrolling for the maze mid-hike.
    A desktop window is left exactly where it is. */
 function settlePlayView(){
   if(!$("overlay").hidden || window.innerWidth>1024) return;
   if(document.documentElement.classList.contains("sideways")) return;
   if(lockState.on) return;   /* locked full screen: already settled, and pinned */
   var board=$("board-frame").getBoundingClientRect();
-  var ctl=(controlMode==="floating" ? floatZone : stick).getBoundingClientRect();
-  if(board.top>=0 && ctl.bottom<=window.innerHeight) return;
+  if(board.top>=0 && board.bottom<=window.innerHeight) return;
   if(board.top<4){ window.scrollBy(0, board.top-8); return; }
-  var need=ctl.bottom-window.innerHeight+8;
+  var need=board.bottom-window.innerHeight+8;
   window.scrollBy(0, Math.min(need, board.top-4));
 }
 function overlayAction(){
