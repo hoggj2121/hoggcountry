@@ -4386,7 +4386,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 111</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 112</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4395,7 +4395,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 111;
+var GAME_REVISION = 112;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -14087,7 +14087,7 @@ try{
 }catch(err){ /* no service worker here — the game runs as-is */ }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6ecfe5870fb64ec9955a30743989118c"}'></script>
-<!-- Live Leaderboard injection v6 (server copy only — never in the artifact export).
+<!-- Live Leaderboard injection v7 (server copy only — never in the artifact export).
      Injected at push time into the hoggcountry.com server copy of game.html,
      immediately before </body>, after the Cloudflare beacon. Talks to the
      same-origin scores endpoint. Activates only on hoggcountry.com.
@@ -14106,7 +14106,16 @@ try{
      the last block of that card. On the New Game path the overlay is
      already gone, so that post stays silent. The manual leaderboard
      panel below is unchanged, and the player check-in block (second
-     script) is byte-identical to v3–v5. -->
+     script) is byte-identical to v3–v5.
+     v7 (Revision 112): name canonicalization for the hike-end post.
+     When a hike ends under one of Jimmy's own trail names — "hogg",
+     "hoggster", "hogg country", or "hoggster4", matched trimmed and
+     case-insensitively — the score posts as "Hoggster", so his hikes
+     land on one board spot instead of scattering across spellings.
+     The presented board's own-entry highlight uses the same canonical
+     name. Every other name posts exactly as the game resolved it.
+     The player check-in block (second script) is byte-identical to
+     v3–v6: the log keeps the name as typed; this is leaderboard-only. -->
 <style>
 .lb-open-btn{
   display:block;width:100%;margin:10px 0 0;padding:13px 16px;
@@ -14436,7 +14445,16 @@ try{
     }
   } catch(e){}
 
-  /* ---------- hike-end posting (v6) ---------- */
+  /* ---------- hike-end posting (v6; self-name canonicalization v7) ---------- */
+  /* Jimmy's own trail names all post as "Hoggster": one man, one
+     board spot, however he spelled it at the name card. Matched
+     trimmed and case-insensitively against the self set; every other
+     name passes through exactly as the game resolved it. */
+  var LB_SELF_NAMES = { "hogg": 1, "hoggster": 1, "hogg country": 1, "hoggster4": 1 };
+  function lbCanonicalName(raw){
+    var n = String(raw || "").trim();
+    return LB_SELF_NAMES[n.toLowerCase()] ? "Hoggster" : n;
+  }
   function lbSetNote(text){
     try {
       var overlay = document.getElementById("overlay");
@@ -14528,7 +14546,7 @@ try{
       try { src = window.__hoggHikeEnd || null; } catch(e){}
       if (!src && detail) src = detail;
       if (src && lbHikeDone === src) return; /* one post per hike-end signal */
-      var name = String((detail && detail.name) || "").trim().slice(0, 24);
+      var name = lbCanonicalName(String((detail && detail.name) || "").trim().slice(0, 24));
       var score = Math.floor(Number(detail && detail.score) || 0);
       var section = Math.floor(Number(detail && detail.section) || 0);
       if (!name || !(score > 0)) return;
