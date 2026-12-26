@@ -4392,7 +4392,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 127</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 128</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4401,7 +4401,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 127;
+var GAME_REVISION = 128;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -9750,7 +9750,7 @@ function seedAir(){
   if(reduced) return;
   var ak=airKind();
   var n = ak==="snow" ? (G.theme.air==="snow" ? 90 : 48)
-        : ak==="rain" ? 70 : ak==="confetti" ? 56
+        : ak==="rain" ? 110 : ak==="confetti" ? 56
         : ak==="leaf" ? 34 : ak==="ripple" ? 22
         : ak==="heart" ? 24 : 30;
   for(var i=0;i<n;i++){
@@ -10952,9 +10952,13 @@ function drawFrame(){
       c.fillStyle=MONTH_THEME.bulbs[Math.floor(a.s*4)%4];
       c.fillRect(-T*.09*a.s,-T*.05*a.s,T*.18*a.s,T*.1*a.s);
     } else if(k==="rain"){
-      c.globalAlpha=.5; c.strokeStyle="#bfe0f2"; c.lineWidth=Math.max(1,T*.04);
+      /* Revision 128: Maine's rain made clearly visible —
+         bigger, darker, heavier streaks (deep blue-gray at
+         near-solid strength), after Jimmy reported twice
+         that he still couldn't see it falling. */
+      c.globalAlpha=.85; c.strokeStyle="#33566e"; c.lineWidth=Math.max(2,T*.14);
       c.lineCap="round";
-      c.beginPath(); c.moveTo(x,y); c.lineTo(x-T*.07,y+T*.3*a.s); c.stroke();
+      c.beginPath(); c.moveTo(x,y); c.lineTo(x-T*.22,y+T*1.05*a.s); c.stroke();
     }
     c.restore();
   });
