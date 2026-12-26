@@ -4195,6 +4195,7 @@ window.TrailView = (function(){
             <div class="share-note" id="ov-share-note" hidden></div>
             <button class="bigbtn" id="ov-btn">Start hiking</button>
             <button class="altbtn" id="ov-alt" hidden>New game — restart from Springer</button>
+            <button class="altbtn" id="ov-endhike" type="button" hidden>End hike &amp; post my score</button>
             <div class="confirm-box" id="ov-confirm" hidden>
               <p id="ov-confirm-text"></p>
               <div class="confirm-row">
@@ -4385,7 +4386,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 110</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 111</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4394,7 +4395,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 110;
+var GAME_REVISION = 111;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -9107,6 +9108,7 @@ if(lowPerf) document.documentElement.classList.add("low-perf");
 var START_HIKERS = 6;
 var G = {
   state:"menu", level:1, score:0, best:0, lives:START_HIKERS, extraGiven:false, runId:null,
+  hikePosted:false, hikeName:"",
   theme:THEMES[0], maze:MAZES[0],
   blazes:new Set(), sprays:new Set(), total:0, eaten:0,
   player:null, critters:[], companions:[], trailHistory:[],
@@ -11382,7 +11384,8 @@ var checkpoint=(function(){
          kept, never wiped, just never shown past 219,700 */
       return { level:Math.floor(c.level), score:clampPlayerScore(c.score),
                lives:Math.floor(c.lives), extraGiven:!!c.extraGiven,
-               best:clampPlayerScore(c.best||0), runId:c.runId||null };
+               best:clampPlayerScore(c.best||0), runId:c.runId||null,
+               posted:!!c.posted, name:(typeof c.name==="string"?c.name:"") };
     }
   }catch(e){}
   return null;
@@ -11396,7 +11399,8 @@ function saveCheckpoint(nextLevel,quiet){
        back to Maine is a fighting chance, not a formality */
     lives:Math.max(4,G.lives),
     extraGiven:G.extraGiven, best:clampPlayerScore(Math.max(G.best,G.score)),
-    runId:G.runId||(G.runId=newRunId())
+    runId:G.runId||(G.runId=newRunId()),
+    posted:!!G.hikePosted, name:(G.hikeName||lastTrailName||"")
   };
   storeSet(SAVE_KEY,JSON.stringify(checkpoint));
   if(!quiet) refreshSplash();
@@ -11529,6 +11533,45 @@ function recordRunScore(){
   var rank=0;
   boardScores.forEach(function(s,i){ if(s.runId===G.runId) rank=i+2; });
   if(rank) announce("Score recorded. Number "+rank+" on the all-time scoreboard.");
+}
+
+/* Revision 111: one score per hike, posted only when the
+   hike ENDS. The game never posts anything itself — it
+   has no network code at all. endHike() is the one place
+   a hike ends: it marks the hike posted (in the live run
+   and in the checkpoint, so it can never post twice) and
+   signals the end through a DOM contract only —
+   window.__hoggHikeEnd plus a "hogg:hikeend" event, the
+   same pattern as the hogg:runstart check-in hook. A
+   listener outside the game does any actual posting. */
+function hikeEndInfo(){
+  /* at the save-point moment the checkpoint is one section ahead of the
+     live run — the hike stands at the save point, so the save point's
+     score and section are what gets posted */
+  if(checkpoint && G.runId && checkpoint.runId===G.runId && checkpoint.level>G.level && checkpoint.score>0)
+    return { id:G.runId, score:checkpoint.score, level:checkpoint.level, posted:!!G.hikePosted || !!checkpoint.posted };
+  if(G.runId && G.score>0) return { id:G.runId, score:clampPlayerScore(G.score), level:G.summited?THEMES.length:G.level, posted:!!G.hikePosted };
+  if(checkpoint && checkpoint.score>0) return { id:checkpoint.runId||null, score:checkpoint.score, level:checkpoint.level, posted:!!checkpoint.posted };
+  return null;
+}
+function endHike(){
+  var h=hikeEndInfo();
+  if(!h || h.posted) return false;
+  /* mark posted FIRST, in both homes, so this hike can never post twice */
+  if(h.id && h.id===G.runId) G.hikePosted=true;
+  if(checkpoint && h.id && h.id===checkpoint.runId){
+    checkpoint.posted=true;
+    storeSet(SAVE_KEY, JSON.stringify(checkpoint));
+  }
+  var name=(G.hikeName||"").trim().slice(0,24);
+  if(!name && checkpoint && h.id===checkpoint.runId) name=(checkpoint.name||"").trim().slice(0,24);
+  if(!name) name=(lastTrailName||"").trim().slice(0,24);
+  if(!name) name=(storeGet("hogg-country-trail-name-v1")||"").trim().slice(0,24);
+  if(!name || !(h.score>0)) return false;
+  var detail={ name:name, score:h.score, section:h.level };
+  window.__hoggHikeEnd=detail;
+  window.dispatchEvent(new CustomEvent("hogg:hikeend",{ detail:detail }));
+  return true;
 }
 
 /* ---------- share my score ----------
@@ -12475,6 +12518,8 @@ function showOverlay(mode){
   $("ov-share").hidden=true;
   $("ov-share-note").hidden=true;
   setAlt(null);
+  ovEndState=false;
+  $("ov-endhike").hidden=true;
   if(mode==="menu" && checkpoint){
     var cth=THEMES[checkpoint.level-1];
     $("ov-mile").textContent = MONTH_THEME.mile;
@@ -12503,6 +12548,7 @@ function showOverlay(mode){
     $("ov-btn").textContent="Hike it again";
     $("ov-fine").textContent="Ten sections · the tunnels wrap side to side";
     recordRunScore();
+    endHike();
     $("ov-share").hidden=!(G.score>0);
     $("ov-score").textContent=fmt(G.score);
     $("ov-best").textContent=fmt(G.best);
@@ -12522,6 +12568,7 @@ function showOverlay(mode){
     $("ov-score").textContent=fmt(G.score);
     $("ov-best").textContent=fmt(G.best);
     $("ov-level").textContent=G.level+" / "+THEMES.length;
+    $("ov-endhike").hidden=!(checkpoint && checkpoint.score>0 && !checkpoint.posted && !G.hikePosted);
   } else if(mode==="paused"){
     /* a pause is a night in town: a hostel or trail town
        Jimmy actually stayed at in this section */
@@ -12565,6 +12612,7 @@ function showOverlay(mode){
     $("ov-score").textContent=fmt(G.score);
     $("ov-best").textContent=fmt(G.best);
     $("ov-level").textContent=G.level+" / "+THEMES.length;
+    $("ov-endhike").hidden=!(G.score>0 && !G.hikePosted);
   }
   /* Revision 100: every card opens at the very top. The
      overlay keeps whatever scroll position the last card
@@ -12703,6 +12751,11 @@ onTap($("ov-scroll-hint"),function(){
 /* the card's second button, and the ask-once-more before
    anybody wipes a save point with a stray tap */
 var ovAltHandler=null;
+/* Revision 111: true while the card is showing the
+   "hike ended" state after the End hike button — the
+   primary button then starts a brand-new game, whatever
+   mode the card was in (see overlayAction) */
+var ovEndState=false;
 function setAlt(label,handler){
   ovAltHandler=handler||null;
   var b=$("ov-alt");
@@ -12710,6 +12763,24 @@ function setAlt(label,handler){
   if(label) b.textContent=label;
 }
 onTap($("ov-alt"),function(){ if(ovAltHandler) ovAltHandler(); });
+/* Revision 111: the player declares the hike over — its
+   score posts once (via the hogg:hikeend signal), the
+   save point is cleared, and the card becomes a plain
+   "start a new hike" card */
+onTap($("ov-endhike"),function(){
+  endHike();
+  clearCheckpoint();
+  G.hikePosted=true;
+  ovEndState=true;
+  $("ov-save").hidden=true;
+  $("ov-endhike").hidden=true;
+  setAlt(null);
+  $("ov-confirm").hidden=true;
+  $("ov-text").innerHTML="This hike is over — its save point is cleared, and a new hike starts at Springer, mile 0.";
+  $("ov-btn").hidden=false;
+  $("ov-btn").textContent="New game — restart from Springer";
+  updateJournalHint();
+});
 function askRestartFromSpringer(){
   if(!checkpoint){ startGame(); lockForPlay(); return; }
   var th=THEMES[checkpoint.level-1];
@@ -12736,6 +12807,8 @@ function continueGame(){
   G.extraGiven=checkpoint.extraGiven; G.caughtBy=null;
   G.best=clampPlayerScore(Math.max(G.best,checkpoint.best||0,G.score));
   G.runId=checkpoint.runId||(checkpoint.runId=newRunId());
+  G.hikePosted=!!checkpoint.posted;
+  G.hikeName=checkpoint.name||G.hikeName;
   G.summited=false;
   setupLevel(checkpoint.level); syncLives();
   hideOverlay();
@@ -12782,6 +12855,7 @@ function closeRestart(){
 }
 
 function startGame(){
+  endHike();                         /* Revision 111: a new game closes out the old hike first */
   Sound.init();
   clearCheckpoint();                 /* a new hiker, a clean trail */
   G.runId=newRunId();
@@ -13538,6 +13612,7 @@ function settlePlayView(){
 function overlayAction(){
   var mode=$("overlay").dataset.mode||"menu";
   if(!$("ov-confirm").hidden) return;      /* a wipe is being decided */
+  if(ovEndState){ ovEndState=false; startGame(); lockForPlay(); settlePlayView(); return; }
   if(mode==="paused") togglePause();
   else if(mode==="restart") closeRestart();
   else if((mode==="menu"||mode==="gameover") && checkpoint) continueGame();
@@ -13910,7 +13985,13 @@ function wrapRunStart(orig){
     runStartDepth++;
     try{
       applyTrailName(currentTrailName);
+      var prevRunId=G.runId;
       var out=orig.apply(null,arguments);
+      /* Revision 111: a freshly minted runId means a brand-new
+         hike — its score has not posted and it hikes under the
+         name just given. A runId that did not change is a
+         Continue: leave the fields continueGame restored. */
+      if(G.runId!==prevRunId){ G.hikePosted=false; G.hikeName=currentTrailName||""; }
       if(currentTrailName){
         window.__hoggTrailName=currentTrailName;
         window.dispatchEvent(new CustomEvent("hogg:runstart",{ detail:{ name:currentTrailName } }));
@@ -14006,33 +14087,26 @@ try{
 }catch(err){ /* no service worker here — the game runs as-is */ }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6ecfe5870fb64ec9955a30743989118c"}'></script>
-<!-- Live Leaderboard injection v5 (server copy only — never in the artifact export).
+<!-- Live Leaderboard injection v6 (server copy only — never in the artifact export).
      Injected at push time into the hoggcountry.com server copy of game.html,
      immediately before </body>, after the Cloudflare beacon. Talks to the
      same-origin scores endpoint. Activates only on hoggcountry.com.
-     v5 (Revision 108): two fixes to the run-end board. (1) The board and
-     the posted-note are styled for the game's LIGHT overlay card — in v4
-     they used white/pale text meant for a dark card, so on the cream card
-     every fetched row rendered invisibly and the player saw only the
-     gold Hogg Country pin ("only one name on it"). (2) Auto-post and
-     board presentation now fire ONLY on the true end-of-game screens:
-     the game marks each overlay with data-mode, and the snippet requires
-     gameover or summit. In v4 the gate was "#ov-final is visible", which
-     is also true on the section-complete Trail Journal screen, so scores
-     posted and the board presented mid-game. The board box now sits as
-     the last block of the final card (the game moved #ov-leaderboard to
-     the end of the card in Revision 108) and the note is inserted just
-     before it, so the rankings never cover or displace anything.
-     v4 (Revision 107): fully automatic run-end posting — the game no longer
-     has a name box or save button on its run-end overlay, so the posting
-     name resolves from the trail name the player gave at the start of the
-     run: window.__hoggTrailName, then localStorage
-     'hogg-country-trail-name-v1', then the stored player name. No name,
-     no post, no note. After the run ends the overlay also presents the
-     live leaderboard rankings automatically (top 10, Hogg Country pinned
-     #1, the player's own entry highlighted) — posted or not, every time;
-     a failed fetch simply leaves the final score as it was. The player
-     check-in block below is unchanged v3. -->
+     v6 (Revision 111): one score per hike, posted only when the hike ends.
+     The v5 overlay-watching auto-post is GONE — nothing posts at a game
+     over, a save point, or any other mid-hike moment. The game itself
+     decides when a hike is over (summit, the player's "End hike & post
+     my score" button, or a New Game superseding an unposted hike) and
+     signals it through a DOM-only contract: it sets
+     window.__hoggHikeEnd = {name, score, section} and dispatches a
+     "hogg:hikeend" CustomEvent. This snippet listens for that event,
+     posts the score once, and — when a card is still on screen (summit
+     or the card where End hike was tapped) — shows the posted note and
+     presents the live leaderboard (Hogg Country pinned #1, top 10, the
+     player's own entry highlighted, navy on the game's light card) as
+     the last block of that card. On the New Game path the overlay is
+     already gone, so that post stays silent. The manual leaderboard
+     panel below is unchanged, and the player check-in block (second
+     script) is byte-identical to v3–v5. -->
 <style>
 .lb-open-btn{
   display:block;width:100%;margin:10px 0 0;padding:13px 16px;
@@ -14146,7 +14220,7 @@ try{
   var TRAIL_NAME_KEY = "hogg-country-trail-name-v1";
   var SCORES_KEY = "hogg-country-scores-v1";
   var POSTED_KEY = "hogg-country-posted-v1";
-  var FRESH_MS = 15 * 60 * 1000; /* auto-post only a just-finished run */
+  var FRESH_MS = 15 * 60 * 1000; /* legacy constant from the v5 auto-post era; unused in v6 */
 
   function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
@@ -14362,10 +14436,7 @@ try{
     }
   } catch(e){}
 
-  /* ---------- auto-post the moment a run ends (v2; v4 name source) ---------- */
-  var lbAutoBusy = false;
-  var lbCheckTimer = null;
-  function lbAutoKey(score, section){ return "auto|" + score + "|" + section; }
+  /* ---------- hike-end posting (v6) ---------- */
   function lbSetNote(text){
     try {
       var overlay = document.getElementById("overlay");
@@ -14385,83 +14456,17 @@ try{
       note.textContent = text;
     } catch(e){}
   }
-  function lbFinalMode(){
-    /* the game stamps every overlay with its mode (Revision 108);
-       only gameover and summit are the end of the game. The Trail
-       Journal (section complete) also shows #ov-final, and in v4 that
-       was enough to post and present mid-game — it must not be. */
-    try {
-      var overlay = document.getElementById("overlay");
-      if (!overlay) return "";
-      return String((overlay.dataset && overlay.dataset.mode) || "");
-    } catch(e){ return ""; }
+  function lbPresentBoard(myName, myScore){
+    var box = lbBoardBox();
+    if (!box) return;
+    fetch(API, { method: "GET" })
+      .then(function(r){
+        if (!r.ok) throw new Error("get failed");
+        return r.json();
+      })
+      .then(function(d){ lbRenderBoard(box, d && d.scores ? d.scores : [], myName, myScore); })
+      .catch(function(){ /* fail soft: the card keeps just the final score */ });
   }
-  function lbReadRunEnd(allowZero){
-    var overlay = document.getElementById("overlay");
-    if (!overlay || overlay.hidden) return null;
-    var mode = lbFinalMode();
-    if (mode && mode !== "gameover" && mode !== "summit") return null;
-    var fin = document.getElementById("ov-final");
-    if (!fin || fin.hidden) return null;
-    var entry = document.getElementById("ov-score-entry");
-    if (entry && entry.hidden) return null;
-    var scoreEl = document.getElementById("ov-score");
-    var levelEl = document.getElementById("ov-level");
-    if (!scoreEl || !levelEl) return null;
-    var sm = String(scoreEl.textContent || "").replace(/,/g, "").match(/\d+/);
-    var lm = String(levelEl.textContent || "").match(/\d+/);
-    var score = sm ? parseInt(sm[0], 10) : 0;
-    var level = lm ? parseInt(lm[0], 10) : null;
-    if (!isFinite(score) || score < 0) return null;
-    if (score === 0 && !allowZero) return null;
-    if (!isFinite(level) || level < 1 || level > 10) level = null;
-    return { score: score, level: level };
-  }
-  function lbRunName(){
-    var v = "";
-    try { v = String(window.__hoggTrailName || "").trim().slice(0, 24); } catch(e){}
-    if (!v) v = String(lsGet(TRAIL_NAME_KEY) || "").trim().slice(0, 24);
-    if (!v) v = getName();
-    if (v) lsSet(NAME_KEY, v);
-    return v;
-  }
-  function lbMaybeAutoPost(){
-    try {
-      var modeNow = lbFinalMode();
-      if (modeNow && modeNow !== "gameover" && modeNow !== "summit") {
-        lbBoardKey = ""; /* a mid-game card: forget any presented board */
-        return;
-      }
-      if (lbAutoBusy) return;
-      var run = lbReadRunEnd(false);
-      if (!run) { lbPresentBoard(); return; }
-      var key = lbAutoKey(run.score, run.level || 0);
-      if (postedKeys().indexOf(key) !== -1) {
-        lbSetNote("\u2713 This score is on the Live Leaderboard.");
-        lbPresentBoard();
-        return;
-      }
-      var name = lbRunName();
-      if (!name) { lbPresentBoard(); return; } /* skipped the name card: nothing posts, no note — board still shows */
-      lbAutoBusy = true;
-      var entry = { score: run.score, level: run.level, at: Date.now() };
-      postScore(name, entry)
-        .then(function(){
-          var keys = postedKeys();
-          keys.push(key);
-          if (keys.length > 60) keys = keys.slice(keys.length - 60);
-          lsSet(POSTED_KEY, JSON.stringify(keys));
-          var m3 = lbFinalMode();
-          if (m3 === "gameover" || m3 === "summit") {
-            lbSetNote("\u2713 This score is on the Live Leaderboard.");
-          }
-        })
-        .catch(function(){ /* silent: never surface an error to the player */ })
-        .then(function(){ lbAutoBusy = false; lbPresentBoard(); });
-    } catch(e){ lbAutoBusy = false; }
-  }
-  /* ---------- present the live leaderboard on the run-end overlay (v4) ---------- */
-  var lbBoardKey = "";
   function lbBoardBox(){
     var box = document.getElementById("ov-leaderboard");
     if (box) return box;
@@ -14514,51 +14519,40 @@ try{
     }
     box.appendChild(ol);
   }
-  function lbPresentBoard(){
+  var lbHikeBusy = false;
+  var lbHikeDone = null; /* the __hoggHikeEnd object already consumed */
+  function lbOnHikeEnd(detail){
     try {
-      var run = lbReadRunEnd(true);
-      if (!run) return;
-      var key = lbAutoKey(run.score, run.level || 0);
-      if (lbBoardKey === key) return;
-      var box = lbBoardBox();
-      if (!box) return;
-      lbBoardKey = key;
-      var name = lbRunName();
-      fetch(API, { method: "GET" })
-        .then(function(r){
-          if (!r.ok) throw new Error("get failed");
-          return r.json();
+      if (lbHikeBusy) return;
+      var src = null;
+      try { src = window.__hoggHikeEnd || null; } catch(e){}
+      if (!src && detail) src = detail;
+      if (src && lbHikeDone === src) return; /* one post per hike-end signal */
+      var name = String((detail && detail.name) || "").trim().slice(0, 24);
+      var score = Math.floor(Number(detail && detail.score) || 0);
+      var section = Math.floor(Number(detail && detail.section) || 0);
+      if (!name || !(score > 0)) return;
+      if (section < 1 || section > 10) section = null;
+      lbHikeBusy = true;
+      if (src) lbHikeDone = src;
+      var entry = { score: score, level: section, at: Date.now() };
+      postScore(name, entry)
+        .then(function(){
+          /* present only if a card is still up — the final card. On the
+             New Game path the overlay is already gone, so nothing shows. */
+          var overlay = document.getElementById("overlay");
+          if (overlay && !overlay.hidden) {
+            lbSetNote("\u2713 This score is on the Live Leaderboard.");
+            lbPresentBoard(name, score);
+          }
         })
-        .then(function(d){
-          /* the card may have moved on while the fetch was in flight —
-             rankings belong only on a final card, whichever is showing now */
-          var m2 = lbFinalMode();
-          if (m2 !== "gameover" && m2 !== "summit") { lbBoardKey = ""; return; }
-          lbRenderBoard(box, d && d.scores ? d.scores : [], name, run.score);
-        })
-        .catch(function(){ /* fail soft: overlay keeps just the final score */ });
-    } catch(e){ /* fail soft */ }
+        .catch(function(){ /* silent: never surface an error to the player */ })
+        .then(function(){ lbHikeBusy = false; });
+    } catch(e){ lbHikeBusy = false; }
   }
-  function lbScheduleCheck(){
-    if (lbCheckTimer) return;
-    lbCheckTimer = setTimeout(function(){
-      lbCheckTimer = null;
-      lbMaybeAutoPost();
-    }, 450);
-  }
-  try {
-    var overlayEl = document.getElementById("overlay");
-    if (overlayEl && typeof MutationObserver !== "undefined") {
-      var lbObs = new MutationObserver(lbScheduleCheck);
-      lbObs.observe(overlayEl, {
-        attributes: true,
-        attributeFilter: ["hidden", "class", "style"],
-        childList: true,
-        subtree: true,
-        characterData: true
-      });
-    }
-  } catch(e){}
+  window.addEventListener("hogg:hikeend", function(ev){
+    lbOnHikeEnd(ev && ev.detail ? ev.detail : null);
+  });
 })();
 </script>
 <script>
