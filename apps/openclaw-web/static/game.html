@@ -4311,7 +4311,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 137</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 138</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4320,7 +4320,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 137;
+var GAME_REVISION = 138;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -9114,7 +9114,7 @@ if(lowPerf) document.documentElement.classList.add("low-perf");
 var START_HIKERS = 6;
 var G = {
   state:"menu", level:1, score:0, best:0, lives:START_HIKERS, extraGiven:false, runId:null,
-  hikePosted:false, hikeName:"", pitStopShown:false, pitStopPending:false, manzoShown:false, manzoPending:false, crocShown:false, crocPending:false, grootShown:false, grootPending:false,
+  hikePosted:false, hikeName:"", pitStopShown:false, pitStopPending:false, manzoShown:false, manzoPending:false, crocShown:false, crocPending:false, grootShown:false, grootPending:false, canisterShown:false, canisterPending:false,
   theme:THEMES[0], maze:MAZES[0],
   blazes:new Set(), sprays:new Set(), total:0, eaten:0,
   player:null, critters:[], companions:[], trailHistory:[],
@@ -9860,6 +9860,16 @@ function eatAt(tx,ty){
     sprayCloud(tx,ty);
     floater(tx,ty-.6,"BEAR SPRAY — ALL EDIBLE!","#0096ff",1.1);
     maybeBonus(); syncHUD();
+  }
+  /* Revision 138: Ramdino's bear-canister announcement
+     arms early in section 1 — it only goes pending here;
+     the update loop shows it once no card is up and no
+     guest bubble is showing, well ahead of the Manzo
+     card and the pit stop at eaten 159. */
+  if(G.level===1 && G.state==="playing" && !G.canisterShown &&
+     G.total>0 && G.eaten>=8 && G.eaten<G.total){
+    G.canisterShown=true;
+    G.canisterPending=true;
   }
   /* Revision 126: the pit stop — Ramdino flags down a pit
      stop with Jimmy's privy photo. Once a hike; the flag
@@ -11253,6 +11263,18 @@ function hideRamdinoGuest(){
   if(el) el.classList.remove("show");
   if(ramdinoGuestTimer){ clearTimeout(ramdinoGuestTimer); ramdinoGuestTimer=null; }
 }
+/* Revision 138: Ramdino's bear-canister trail news for
+   the class of 2027 — same bubble, same portrait, same
+   auto-hide as a special-guest drop-in, just a longer
+   stay on the row so the line is readable mid-play */
+function showRamdinoCanister(){
+  var line="Hey, if you're hiking the trail in 2027, don't forget your bear canister in the state of Georgia!";
+  $("ramdino-guest-line").textContent=line;
+  $("ramdino-guest").classList.add("show");
+  announce(line);
+  if(ramdinoGuestTimer) clearTimeout(ramdinoGuestTimer);
+  ramdinoGuestTimer=setTimeout(hideRamdinoGuest,6000);
+}
 /* the big banners — READY?, SECTION DONE!, KATAHDIN! —
    render in the message strip on the sign row, never
    over the maze. A banner takes the row at once: any
@@ -11514,7 +11536,7 @@ var checkpoint=(function(){
       return { level:Math.floor(c.level), score:clampPlayerScore(c.score),
                lives:Math.floor(c.lives), extraGiven:!!c.extraGiven,
                best:clampPlayerScore(c.best||0), runId:c.runId||null,
-               posted:!!c.posted, pitStop:!!c.pitStop, manzo:!!c.manzo, croc:!!c.croc, groot:!!c.groot, name:(typeof c.name==="string"?c.name:"") };
+               posted:!!c.posted, pitStop:!!c.pitStop, manzo:!!c.manzo, croc:!!c.croc, groot:!!c.groot, canister:!!c.canister, name:(typeof c.name==="string"?c.name:"") };
     }
   }catch(e){}
   return null;
@@ -11529,7 +11551,7 @@ function saveCheckpoint(nextLevel,quiet){
     lives:Math.max(4,G.lives),
     extraGiven:G.extraGiven, best:clampPlayerScore(Math.max(G.best,G.score)),
     runId:G.runId||(G.runId=newRunId()),
-    posted:!!G.hikePosted, pitStop:!!G.pitStopShown, manzo:!!G.manzoShown, croc:!!G.crocShown, groot:!!G.grootShown, name:(G.hikeName||lastTrailName||"")
+    posted:!!G.hikePosted, pitStop:!!G.pitStopShown, manzo:!!G.manzoShown, croc:!!G.crocShown, groot:!!G.grootShown, canister:!!G.canisterShown, name:(G.hikeName||lastTrailName||"")
   };
   storeSet(SAVE_KEY,JSON.stringify(checkpoint));
   if(!quiet) refreshSplash();
@@ -13217,6 +13239,7 @@ function continueGame(){
   G.manzoShown=!!checkpoint.manzo;
   G.crocShown=!!checkpoint.croc;
   G.grootShown=!!checkpoint.groot;
+  G.canisterShown=!!checkpoint.canister;
   G.hikeName=checkpoint.name||G.hikeName;
   G.summited=false;
   setupLevel(checkpoint.level); syncLives();
@@ -13269,7 +13292,7 @@ function startGame(){
   clearCheckpoint();                 /* a new hiker, a clean trail */
   G.runId=newRunId();
   G.score=0; G.lives=START_HIKERS; G.extraGiven=false; G.caughtBy=null;
-  G.pitStopShown=false; G.pitStopPending=false; G.manzoShown=false; G.manzoPending=false; G.crocShown=false; G.crocPending=false; G.grootShown=false; G.grootPending=false;
+  G.pitStopShown=false; G.pitStopPending=false; G.manzoShown=false; G.manzoPending=false; G.crocShown=false; G.crocPending=false; G.grootShown=false; G.grootPending=false; G.canisterShown=false; G.canisterPending=false;
   setupLevel(1); syncLives();
   hideOverlay();
   G.summited=false;
@@ -13425,6 +13448,15 @@ function update(dt){
   /* Revision 134: same rule for the Groot card —
      pop-ups never stack */
   if(G.grootPending && $("overlay").hidden){ fireGroot(); return; }
+
+  /* Revision 138: Ramdino's canister announcement shows
+     once no card is up and no guest bubble is showing —
+     and play carries on under it, so no return here */
+  if(G.canisterPending && $("overlay").hidden &&
+     !$("ramdino-guest").classList.contains("show")){
+    G.canisterPending=false;
+    showRamdinoCanister();
+  }
 
   if(G.freeze>0){ G.freeze-=dt; return; }
 
