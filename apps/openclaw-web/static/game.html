@@ -4386,7 +4386,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 122</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 123</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4395,7 +4395,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 122;
+var GAME_REVISION = 123;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -9490,7 +9490,12 @@ function updateCompanions(dt){
    walking them in sequence keeps the follower inside the
    corridors by construction — no corner-cutting, and no
    bee-line across the maze after a catch wipes the history
-   (a lost wp restarts at the oldest recorded point). */
+   (a lost wp falls in where the follower stands: every
+   follower enters the line standing right at the player —
+   companions and guests join on contact — so the nearest
+   recorded point at or before his slot's goal point is the
+   natural place to fall in, and he then walks the tread in
+   sequence the last short stretch into his slot). */
 function followSpeed(){
   return Math.max(9.5, levelSpeeds().player*1.75);
 }
@@ -9499,7 +9504,15 @@ function walkTread(f, back, dt, speed){
   var goalIdx=Math.max(0, G.trailHistory.length-1-back);
   var goal=G.trailHistory[goalIdx];
   var wi=f.wp ? G.trailHistory.indexOf(f.wp) : -1;
-  if(wi<0){ f.wp=G.trailHistory[0]; wi=0; }
+  if(wi<0){
+    wi=0; var bestD=Infinity;
+    for(var i=0;i<=goalIdx;i++){
+      var hp=G.trailHistory[i];
+      var dd=(hp.x-f.x)*(hp.x-f.x)+(hp.y-f.y)*(hp.y-f.y);
+      if(dd<bestD){ bestD=dd; wi=i; }
+    }
+    f.wp=G.trailHistory[wi];
+  }
   if(wi>goalIdx){ f.wp=goal; wi=goalIdx; }
   var startX=f.x, startY=f.y;
   var budget=speed*dt;
