@@ -4157,12 +4157,6 @@ window.TrailView = (function(){
               <div><div class="k">Best</div><div class="v" id="ov-best">0</div></div>
               <div><div class="k">Section</div><div class="v" id="ov-level">1 / 10</div></div>
             </div>
-            <!-- Revision 107: an empty home for the live
-                 leaderboard — the server copy fills this with
-                 the rankings after a run; the game itself
-                 never puts anything in it, and while it is
-                 empty it takes up no space on the card. -->
-            <div id="ov-leaderboard"></div>
             <div class="save-point" id="ov-save" hidden>
               <div class="blaze" aria-hidden="true"></div>
               <div class="t" id="ov-save-text"></div>
@@ -4184,6 +4178,13 @@ window.TrailView = (function(){
               </div>
             </div>
             <div class="fine" id="ov-fine">Drag on the trail to steer, or use the arrow keys</div>
+            <!-- Revision 108 moved this: an empty home for the
+                 live leaderboard, now the last thing on the
+                 card — the server copy fills this with the
+                 rankings after a run; the game itself never
+                 puts anything in it, and while it is empty it
+                 takes up no space on the card. -->
+            <div id="ov-leaderboard"></div>
           </div>
           <!-- Revision 97: pinned scroll hint, first for the
                journal screen; Revision 100: every overlay card
@@ -4351,7 +4352,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 107</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 108</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4360,7 +4361,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 107;
+var GAME_REVISION = 108;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -12419,6 +12420,10 @@ function showOverlay(mode){
   refreshSplash();
   var ov=$("overlay");
   ov.hidden=false;
+  ov.dataset.mode = mode;
+  if(mode!=="gameover" && mode!=="summit"){
+    document.getElementById("ov-leaderboard").innerHTML = "";
+  }
   syncCardUp();
   ov.classList.toggle("full", mode==="journal"||mode==="summit");
   setJournalPhoto(null);
@@ -13848,10 +13853,23 @@ try{
 }catch(err){ /* no service worker here — the game runs as-is */ }
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6ecfe5870fb64ec9955a30743989118c"}'></script>
-<!-- Live Leaderboard injection v4 (server copy only — never in the artifact export).
+<!-- Live Leaderboard injection v5 (server copy only — never in the artifact export).
      Injected at push time into the hoggcountry.com server copy of game.html,
      immediately before </body>, after the Cloudflare beacon. Talks to the
      same-origin scores endpoint. Activates only on hoggcountry.com.
+     v5 (Revision 108): two fixes to the run-end board. (1) The board and
+     the posted-note are styled for the game's LIGHT overlay card — in v4
+     they used white/pale text meant for a dark card, so on the cream card
+     every fetched row rendered invisibly and the player saw only the
+     gold Hogg Country pin ("only one name on it"). (2) Auto-post and
+     board presentation now fire ONLY on the true end-of-game screens:
+     the game marks each overlay with data-mode, and the snippet requires
+     gameover or summit. In v4 the gate was "#ov-final is visible", which
+     is also true on the section-complete Trail Journal screen, so scores
+     posted and the board presented mid-game. The board box now sits as
+     the last block of the final card (the game moved #ov-leaderboard to
+     the end of the card in Revision 108) and the note is inserted just
+     before it, so the rankings never cover or displace anything.
      v4 (Revision 107): fully automatic run-end posting — the game no longer
      has a name box or save button on its run-end overlay, so the posting
      name resolves from the trail name the player gave at the start of the
@@ -13925,27 +13943,27 @@ try{
 }
 .lb-ov-note{
   margin:10px 0 0;padding:9px 11px;border-radius:9px;text-align:center;
-  background:rgba(255,209,102,.16);color:#ffe9a8;font-size:13.5px;font-weight:600;
+  background:rgba(255,209,102,.4);color:#123a6d;font-size:13.5px;font-weight:700;
 }
 #ov-leaderboard{ margin:12px 0 0; }
 #ov-leaderboard:empty{ margin:0; }
 .lb-ov-board-title{
-  text-align:center;font-weight:900;color:#ffd166;font-size:16px;
+  text-align:center;font-weight:900;color:#123a6d;font-size:16px;
   margin:0 0 7px;letter-spacing:.02em;
 }
 .lb-ov-list{ list-style:none;margin:0;padding:0; }
 .lb-ov-row{
   display:flex;align-items:baseline;gap:10px;
-  padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.06);
-  margin:0 0 4px;font-size:14.5px;color:#fff;
+  padding:6px 10px;border-radius:9px;background:rgba(18,58,109,.07);
+  margin:0 0 4px;font-size:14.5px;color:#123a6d;
 }
-.lb-ov-row .lb-rank{ font-weight:900;color:#ffd166;min-width:28px;text-align:right; }
+.lb-ov-row .lb-rank{ font-weight:900;color:#a86e00;min-width:28px;text-align:right; }
 .lb-ov-row .lb-who{ flex:1;font-weight:700;word-break:break-word; }
 .lb-ov-row .lb-pts{ font-weight:900; }
 .lb-ov-row.lb-pin{ background:#ffd166;color:#123a6d; }
 .lb-ov-row.lb-pin .lb-rank{ color:#123a6d; }
-.lb-ov-row.lb-me{ background:rgba(255,209,102,.34);outline:2px solid #ffd166; }
-.lb-ov-row.lb-msg{ justify-content:center;color:#cfe2ff;font-weight:600;background:none; }
+.lb-ov-row.lb-me{ background:rgba(255,209,102,.5);outline:2px solid #d99a00; }
+.lb-ov-row.lb-msg{ justify-content:center;color:#3d5a80;font-weight:600;background:none; }
 </style>
 <div id="lb-panel" role="dialog" aria-modal="true" aria-label="Live Leaderboard">
   <div class="lb-card">
@@ -14205,14 +14223,31 @@ try{
         note = document.createElement("div");
         note.className = "lb-ov-note";
         note.id = "lb-ov-note";
-        card.appendChild(note);
+        /* the leaderboard box is the last block of the final card —
+           the note goes just before it, never after it */
+        var box = document.getElementById("ov-leaderboard");
+        if (box && box.parentNode === card) card.insertBefore(note, box);
+        else card.appendChild(note);
       }
       note.textContent = text;
     } catch(e){}
   }
+  function lbFinalMode(){
+    /* the game stamps every overlay with its mode (Revision 108);
+       only gameover and summit are the end of the game. The Trail
+       Journal (section complete) also shows #ov-final, and in v4 that
+       was enough to post and present mid-game — it must not be. */
+    try {
+      var overlay = document.getElementById("overlay");
+      if (!overlay) return "";
+      return String((overlay.dataset && overlay.dataset.mode) || "");
+    } catch(e){ return ""; }
+  }
   function lbReadRunEnd(allowZero){
     var overlay = document.getElementById("overlay");
     if (!overlay || overlay.hidden) return null;
+    var mode = lbFinalMode();
+    if (mode && mode !== "gameover" && mode !== "summit") return null;
     var fin = document.getElementById("ov-final");
     if (!fin || fin.hidden) return null;
     var entry = document.getElementById("ov-score-entry");
@@ -14239,6 +14274,11 @@ try{
   }
   function lbMaybeAutoPost(){
     try {
+      var modeNow = lbFinalMode();
+      if (modeNow && modeNow !== "gameover" && modeNow !== "summit") {
+        lbBoardKey = ""; /* a mid-game card: forget any presented board */
+        return;
+      }
       if (lbAutoBusy) return;
       var run = lbReadRunEnd(false);
       if (!run) { lbPresentBoard(); return; }
@@ -14258,7 +14298,10 @@ try{
           keys.push(key);
           if (keys.length > 60) keys = keys.slice(keys.length - 60);
           lsSet(POSTED_KEY, JSON.stringify(keys));
-          lbSetNote("\u2713 This score is on the Live Leaderboard.");
+          var m3 = lbFinalMode();
+          if (m3 === "gameover" || m3 === "summit") {
+            lbSetNote("\u2713 This score is on the Live Leaderboard.");
+          }
         })
         .catch(function(){ /* silent: never surface an error to the player */ })
         .then(function(){ lbAutoBusy = false; lbPresentBoard(); });
@@ -14333,7 +14376,13 @@ try{
           if (!r.ok) throw new Error("get failed");
           return r.json();
         })
-        .then(function(d){ lbRenderBoard(box, d && d.scores ? d.scores : [], name, run.score); })
+        .then(function(d){
+          /* the card may have moved on while the fetch was in flight —
+             rankings belong only on a final card, whichever is showing now */
+          var m2 = lbFinalMode();
+          if (m2 !== "gameover" && m2 !== "summit") { lbBoardKey = ""; return; }
+          lbRenderBoard(box, d && d.scores ? d.scores : [], name, run.score);
+        })
         .catch(function(){ /* fail soft: overlay keeps just the final score */ });
     } catch(e){ /* fail soft */ }
   }
