@@ -4386,7 +4386,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 119</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 120</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4395,7 +4395,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 119;
+var GAME_REVISION = 120;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -4440,7 +4440,7 @@ var MONTH_THEMES = [
     badColor:"#241a20", badBand:"#e85d7a",
     bulbs:["#e85d7a","#ff8fab","#ffffff","#c62828"], wire:"#7a2c44",
     air:"heart", decor:"heart", decorName:"Hearts",
-    preview:"Hearts falling soft as snow and heart signs by the shelter. Good guys in heart headbands; critters in tall black top hats with pink bands. February 2 is the trail-start anniversary — Hogg Country stepped off Springer Mountain on February 2, 2026." },
+    preview:"Heart signs by the shelter and hearts all along the white blazes. Good guys in heart headbands; critters in tall black top hats with pink bands. February 2 is the trail-start anniversary — Hogg Country stepped off Springer Mountain on February 2, 2026." },
   { name:"March", tag:"St. Patrick's",
     footer:"Happy St. Patrick's — spring wildflowers",
     splash:"St. Patrick's green on the trail — spring wildflowers coming up",
@@ -4454,20 +4454,20 @@ var MONTH_THEMES = [
     bulbs:["#18bf5f","#f2c14e","#ffffff","#0e6e3e"], wire:"#1e4a2c",
     air:"petal", petals:["#b7f0c8","#ffffff","#8ce8a8","#fff3d6"],
     decor:"shamrock", decorName:"Shamrocks",
-    preview:"Shamrocks by the shelter and petals drifting on the spring air. Good guys in green flat caps with a shamrock pin; critters in tall black top hats with green bands." },
+    preview:"Shamrocks by the shelter and spring wildflowers coming up along the tread. Good guys in green flat caps with a shamrock pin; critters in tall black top hats with green bands." },
   { name:"April", tag:"Easter & spring",
-    footer:"Easter season — spring rain & rhododendrons",
-    splash:"Easter season on the trail — spring rain and rhododendrons in bloom",
+    footer:"Easter season — rhododendrons in bloom",
+    splash:"Easter season on the trail — rhododendrons in bloom",
     title:"Easter Season — Hogg Country · White Blaze Run",
     mile:"Easter season · White Blaze Run · Springer to Katahdin",
-    overlay:" <b>Easter season on the trail</b> — spring rain, rhododendrons in bloom, and eggs hidden by the shelter.",
-    ramdino:"Springtime on the trail, folks! Rain showers and rhododendrons as we follow Hogg Country, Georgia to Maine!",
+    overlay:" <b>Easter season on the trail</b> — rhododendrons in bloom, and eggs hidden by the shelter.",
+    ramdino:"Springtime on the trail, folks! Rhododendrons in bloom as we follow Hogg Country, Georgia to Maine!",
     goodHat:"bunny", goodHatOne:"bunny-ear headband", goodHats:"bunny ears",
     badHat:"tophat", badHatOne:"tall gray top hat", badHats:"tall gray top hats",
     badColor:"#3a4149", badBand:"#7ab8e8",
     bulbs:["#ff8fab","#f2c14e","#b197fc","#8ce8a8"], wire:"#4a5d3a",
     air:"rain", decor:"egg", decorName:"Easter eggs",
-    preview:"Spring rain falling, rhododendrons in bloom and Easter eggs tucked by the shelter and tents. Good guys in bunny ears; critters in tall gray top hats, looking stormy." },
+    preview:"Rhododendrons in bloom and Easter eggs tucked by the shelter and tents. Good guys in bunny ears; critters in tall gray top hats, looking stormy." },
   { name:"May", tag:"Trail Days",
     footer:"Trail Days — festival flags flying",
     splash:"Trail Days month — festival flags all along the trail",
@@ -4495,7 +4495,7 @@ var MONTH_THEMES = [
     badColor:"#4a3220", badBand:"#f2a81e",
     bulbs:["#f2a81e","#ffe98a","#2ec4b6","#fff3d6"], wire:"#3a4a2c",
     air:"firefly", decor:"lantern", decorName:"Lanterns",
-    preview:"Lanterns glowing by the shelter and fireflies drifting over every section at dusk. Good guys in wide-brim sun hats; critters in tall brown top hats." },
+    preview:"Lanterns glowing by the shelter and fireflies drifting over Maine at dusk. Good guys in wide-brim sun hats; critters in tall brown top hats." },
   { name:"July", tag:"Fourth of July",
     footer:"Fourth of July — red, white & blue",
     splash:"Fourth of July on the trail — red, white and blue, fireworks over the shelter",
@@ -4509,7 +4509,7 @@ var MONTH_THEMES = [
     bulbs:["#e23b3b","#ffffff","#2b6cb0","#f2c14e"], wire:"#2c3a6e",
     flagColors:["#e23b3b","#ffffff","#2b6cb0"],
     air:"star", decor:"flags", decorName:"Bunting & flags",
-    preview:"Red, white and blue bunting over the shelter, sparkles in the air and fireworks over the page. Good guys in red, white and blue caps; critters in tall navy top hats." },
+    preview:"Red, white and blue bunting over the shelter, fireworks over the page. Good guys in red, white and blue caps; critters in tall navy top hats." },
   { name:"August", tag:"Sunflowers",
     footer:"Peak summer — sunflowers standing tall",
     splash:"Peak summer on the trail — sunflowers standing tall",
@@ -4646,7 +4646,7 @@ var MONTH_THEME = (function(){
     t.footer = "Happy Easter!";
     t.splash = "Happy Easter from the trail — He is risen";
     t.title = "Happy Easter — Hogg Country · White Blaze Run";
-    t.overlay = " <b>Happy Easter!</b> He is risen. Spring rain, rhododendrons in bloom, and eggs hidden by the shelter.";
+    t.overlay = " <b>Happy Easter!</b> He is risen. Rhododendrons in bloom, and eggs hidden by the shelter.";
     t.ramdino = "Happy Easter, folks! He is risen — and Hogg Country is on the trail, Georgia to Maine!";
   } else if(MONTH===6 && MONTH_DAY===4){
     t.footer = "Happy Fourth of July!";
@@ -9660,22 +9660,22 @@ function updateGuests(dt){
   });
 }
 
-/* The month dresses the air too — snow in January and
-   December, hearts in February, fireflies in June — except
-   snow country, which stays snowy the way Jimmy found it.
-   Revision 118: a snowy month's snow only falls where
-   Jimmy's hike actually had snow — Georgia, the Smokies
-   and Roan. Everywhere else the month keeps its hats and
-   colours but the section's own air governs: no falling
-   snow in Virginia, Pennsylvania, New York, Vermont,
-   New Hampshire or Maine, in any month. */
+/* The air belongs to the hike, not the calendar
+   (Revision 120). Every section keeps the weather Jimmy
+   actually walked through — snow in Georgia, the Smokies
+   and Roan, and each later section's own air — in every
+   month of the year. The month still dresses the trail:
+   hats, decor, bulbs and the bonus item all follow the
+   player's calendar, and December 31 still gets its
+   birthday confetti. But no month's air ever falls on a
+   section anymore — no April rain in Georgia, no July
+   stars over Maine. */
 function snowCountry(){
   return G.theme.decor==="snow" || G.theme.decor==="roansnow";
 }
 function airKind(){
-  if(G.theme.air==="snow") return "snow";
-  if(MONTH_THEME.air==="snow" && !snowCountry()) return G.theme.air;
-  return MONTH_THEME.air;
+  if(MONTH_THEME.birthday) return MONTH_THEME.air;
+  return G.theme.air;
 }
 function seedAir(){
   G.air=[];
