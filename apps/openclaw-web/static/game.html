@@ -4386,7 +4386,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 121</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 122</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4395,7 +4395,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 121;
+var GAME_REVISION = 122;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -9472,19 +9472,62 @@ function updateCompanions(dt){
   var buddySlot=G.buddy?1:0;
   line.forEach(function(comp,i){
     var back=(i+1+buddySlot)*9;          /* history points, ~.78 tile apart */
-    var target=G.trailHistory[Math.max(0,G.trailHistory.length-1-back)];
-    if(!target){ comp.moving=false; return; }
-    var dx=target.x-comp.x, dy=target.y-comp.y;
-    var d=Math.hypot(dx,dy), step=8.5*dt;
-    if(d>.012){
-      var k=Math.min(1,step/d);
-      comp.x+=dx*k; comp.y+=dy*k;
-      comp.moving=d>.05;
-      if(Math.abs(dx)>Math.abs(dy)) comp.dir=dx>0?DIRS.right:DIRS.left;
-      else comp.dir=dy>0?DIRS.down:DIRS.up;
+    if(walkTread(comp, back, dt, followSpeed())){
+      comp.moving=true;
       comp.phase+=dt*12;
     } else comp.moving=false;
   });
+}
+
+/* ---------- followers walk the exact tread (Revision 122) ----------
+   One shared helper for every follower — the buddy, the
+   tramily line and a following guest. Each follower keeps
+   f.wp, the trailHistory point OBJECT it is walking toward,
+   and moves only toward that point, then the next one in
+   sequence, never aiming at a point newer than its slot's
+   goal point. Consecutive tread points are ~0.085 tiles
+   apart along the corridor the player actually walked, so
+   walking them in sequence keeps the follower inside the
+   corridors by construction — no corner-cutting, and no
+   bee-line across the maze after a catch wipes the history
+   (a lost wp restarts at the oldest recorded point). */
+function followSpeed(){
+  return Math.max(9.5, levelSpeeds().player*1.75);
+}
+function walkTread(f, back, dt, speed){
+  if(!G.trailHistory.length){ f.wp=null; f.moving=false; return false; }
+  var goalIdx=Math.max(0, G.trailHistory.length-1-back);
+  var goal=G.trailHistory[goalIdx];
+  var wi=f.wp ? G.trailHistory.indexOf(f.wp) : -1;
+  if(wi<0){ f.wp=G.trailHistory[0]; wi=0; }
+  if(wi>goalIdx){ f.wp=goal; wi=goalIdx; }
+  var startX=f.x, startY=f.y;
+  var budget=speed*dt;
+  var guard=0;
+  while(guard++<1000){
+    var t=f.wp;
+    if(!t) break;
+    var dx=t.x-f.x, dy=t.y-f.y;
+    var d=Math.hypot(dx,dy);
+    if(d<=Math.max(budget,.012)){
+      if(d>1e-9){
+        if(Math.abs(dx)>Math.abs(dy)) f.dir=dx>0?DIRS.right:DIRS.left;
+        else f.dir=dy>0?DIRS.down:DIRS.up;
+      }
+      f.x=t.x; f.y=t.y;
+      budget-=d;
+      if(wi>=goalIdx) break;
+      wi++; f.wp=G.trailHistory[wi];
+      continue;
+    }
+    if(budget>0){
+      if(Math.abs(dx)>Math.abs(dy)) f.dir=dx>0?DIRS.right:DIRS.left;
+      else f.dir=dy>0?DIRS.down:DIRS.up;
+      f.x+=dx/d*budget; f.y+=dy/d*budget;
+    }
+    break;
+  }
+  return Math.hypot(f.x-startX, f.y-startY)>0.001;
 }
 
 /* ---------- the Revision 104 buddy ----------
@@ -9495,17 +9538,8 @@ function updateCompanions(dt){
 function updateBuddy(dt){
   var b=G.buddy;
   if(!b) return;
-  var target=G.trailHistory[Math.max(0,G.trailHistory.length-1-9)];
-  if(!target){ b.moving=false; b.phase+=dt*2.2; return; }
-  var dx=target.x-b.x, dy=target.y-b.y;
-  var d=Math.hypot(dx,dy), step=8.5*dt;
-  if(d>.012){
-    var k=Math.min(1,step/d);
-    b.x+=dx*k; b.y+=dy*k;
-    b.moving=d>.05;
-    if(Math.abs(dx)>Math.abs(dy)) b.dir=dx>0?DIRS.right:DIRS.left;
-    else b.dir=dy>0?DIRS.down:DIRS.up;
-    b.phase+=dt*12;
+  if(walkTread(b, 9, dt, followSpeed())){
+    b.moving=true; b.phase+=dt*12;
   } else { b.moving=false; b.phase+=dt*2.2; }
 }
 
@@ -9642,16 +9676,8 @@ function updateGuests(dt){
       if(g.followT<=0){ guestHikesOn(g); return; }
     }
     var back=(followers().length+(G.buddy?1:0)+following.indexOf(g)+1)*9;
-    var target=G.trailHistory[Math.max(0,G.trailHistory.length-1-back)];
-    if(!target){ g.moving=false; g.phase+=dt*2.2; return; }
-    var dx=target.x-g.x, dy=target.y-g.y;
-    var d=Math.hypot(dx,dy), step=9.5*dt;
-    if(d>.012){
-      var k=Math.min(1,step/d);
-      g.x+=dx*k; g.y+=dy*k;
-      g.moving=d>.05;
-      if(Math.abs(dx)>Math.abs(dy)) g.dir=dx>0?DIRS.right:DIRS.left;
-      else g.dir=dy>0?DIRS.down:DIRS.up;
+    if(walkTread(g, back, dt, followSpeed())){
+      g.moving=true;
       g.phase+=dt*(g.def.id==="johnkelly"?16:g.def.id==="greybeard"?14:g.def.id==="assassin"?13.5:12);
     } else { g.moving=false; g.phase+=dt*2.2; }
   });
@@ -9801,6 +9827,7 @@ function updatePlayer(dt){
     var shift=p.x-before.x;
     G.trailHistory.forEach(function(h){ h.x+=shift; });
     followers().forEach(function(comp){ comp.x+=shift; });
+    if(G.buddy) G.buddy.x+=shift;
     G.guests.forEach(function(g){ if(g.state==="following") g.x+=shift; });
     before.x+=shift;
   }
