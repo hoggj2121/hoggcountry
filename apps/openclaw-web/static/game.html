@@ -2576,6 +2576,27 @@ window.TrailView = (function(){
   /* Skip is a thumb-sized target from the first second */
   #introOverlay .iv-skipbtn{ min-height:44px; }
   body.intro-lock{ overflow:hidden; }
+
+  /* Revision 132: the freeze-frame pop-ups — the pit stop,
+     the Manzo meeting, a trail break — are single short
+     cards, not pages. The overlay leaves the stage and
+     covers the screen, so the card gets the whole screen
+     height instead of just the maze's; the photo shrinks
+     to fit what is left; and while one is up, the screen
+     lock's touch-action:none steps aside on the column and
+     the body, so a thumb swipe can always scroll the card
+     on a browser that reads the ancestors' touch rules
+     (in the Facebook browser a swipe on the photo was
+     swallowed whole, and the card would not move). The
+     scroll pill then has nothing to promise at phone
+     sizes; it still appears — and works — if a truly tiny
+     screen overflows the card anyway. */
+  .overlay.pop{ position:fixed; inset:0; z-index:70; padding:10px; }
+  .overlay.pop .snapshot{ margin-top:8px; }
+  .overlay.pop .snapshot img{ max-height:25dvh; }
+  .overlay.pop .snapshot figcaption{ font-size:18px; padding-top:5px; }
+  html.pop-up .game-col{ touch-action:pan-y; }
+  html.pop-up body{ touch-action:pan-y; }
 </style>
 </head>
 <body>
@@ -4398,7 +4419,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 131</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 132</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4407,7 +4428,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 131;
+var GAME_REVISION = 132;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -12866,6 +12887,9 @@ function showOverlay(mode){
   }
   syncCardUp();
   ov.classList.toggle("full", mode==="journal"||mode==="summit");
+  var popCard = mode==="pitstop"||mode==="manzo"||mode==="paused";
+  ov.classList.toggle("pop", popCard);
+  document.documentElement.classList.toggle("pop-up", popCard);
   setJournalPhoto(null);
   /* Revision 129: the finisher's own summit picture starts
      hidden on EVERY card — only the summit branch below
@@ -13040,7 +13064,7 @@ function showOverlay(mode){
   ov.dataset.mode=mode;
   updateJournalHint();
 }
-function hideOverlay(){ $("overlay").hidden=true; syncCardUp(); }
+function hideOverlay(){ var ov=$("overlay"); ov.hidden=true; ov.classList.remove("pop"); document.documentElement.classList.remove("pop-up"); syncCardUp(); }
 
 /* Revision 97 gave the journal page this scroll hint;
    Revision 100 extends it to every overlay card. Any long
