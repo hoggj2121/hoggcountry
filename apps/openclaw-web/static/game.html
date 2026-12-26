@@ -4352,7 +4352,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 108</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 109</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4361,7 +4361,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 108;
+var GAME_REVISION = 109;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -13202,9 +13202,13 @@ function refreshSplash(){
   }
 }
 onTap($("splash-start"),function(){
-  Sound.init();
-  if(checkpoint) continueGame(); else startGame();
-  lockForPlay();
+  /* Revision 109: Start hiking (and Continue, which rides
+     this same button) asks for the trail name first — the
+     card comes up on this tap only, never on its own after
+     the intro, so the start screen stays browsable as long
+     as the player likes. Confirming or skipping on the
+     card is what actually starts the run. */
+  showTrailNameCard();
 });
 onTap($("splash-new"),function(){
   if(!checkpoint){ startGame(); lockForPlay(); return; }
@@ -13805,8 +13809,22 @@ function wrapRunStart(orig){
 startGame=wrapRunStart(startGame);
 continueGame=wrapRunStart(continueGame);
 
-/* the name card: once per page load, the moment the intro
-   hands over, with the splash up underneath */
+/* Revision 109: the name card shows only when the player
+   taps Start hiking on the splash — never on its own after
+   the intro. Every tap re-reads the saved name, so the
+   field comes up prefilled and one tap starts the run. */
+function showTrailNameCard(){
+  var card=$("name-card"), input=$("nc-name");
+  if(!card||!input) return;
+  try{
+    var saved=localStorage.getItem(TRAIL_NAME_KEY);
+    input.value=saved||"";
+  }catch(e){}
+  card.hidden=false;
+}
+
+/* the name card itself: confirming or skipping is the
+   moment the run actually starts */
 (function(){
   var card=$("name-card"), input=$("nc-name");
   if(!card||!input) return;
@@ -13831,12 +13849,6 @@ continueGame=wrapRunStart(continueGame);
     beginFromCard(name);
   });
   onTap($("nc-skip"),function(){ beginFromCard(""); });
-  var poll=setInterval(function(){
-    if(window.__introDone){
-      clearInterval(poll);
-      card.hidden=false;
-    }
-  },250);
 })();
 
 requestAnimationFrame(loop);
