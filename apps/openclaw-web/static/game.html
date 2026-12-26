@@ -4386,7 +4386,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 120</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 121</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4395,7 +4395,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 120;
+var GAME_REVISION = 121;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -10553,19 +10553,29 @@ function drawFrame(){
       c.scale(T/32*1.14,T/32*1.14);
       drawTramily(c,gdef,{ phase:gst.phase, dir:gst.dir, moving:gst.moving });
       c.restore();
-      if(gst.state!=="following"){
+      /* Revision 121: the guest's name tag rides over his head
+         for the WHOLE visit — wandering, in the line, and
+         hiking off — so there's never a mystery hiker in the
+         maze. Bigger and bolder than the old wandering-only
+         label, in the game's cream-and-navy signage, with the
+         guest violet kept on the border. Only guests wear it:
+         the player, the companion, the critters and the
+         wildlife get no tag. */
+      {
         c.save();
-        c.font="800 "+(T*.37)+"px Barlow, sans-serif";
+        c.font="900 "+(T*.52)+"px Barlow, sans-serif";
         var glabel="\u2605 "+gdef.label.toUpperCase();
-        var gw=c.measureText(glabel).width+T*.42;
-        var gly=gy-T*1.12-Math.sin(G.time*3.4+gst.phase)*T*.045;
+        var gw=c.measureText(glabel).width+T*.6;
+        var gly=gy-T*1.3-Math.sin(G.time*3.4+gst.phase)*T*.045;
+        if(G.state==="levelclear" && gst.state==="following")
+          gly-=Math.abs(Math.sin(G.time*7+gst.phase))*T*.24;
         var glx=clamp(gx,gw/2+T*.08,BW-gw/2-T*.08);
-        rrect(c,glx-gw/2,gly-T*.27,gw,T*.54,T*.27,"rgba(255,255,255,.96)");
-        c.strokeStyle="#c77dff";
-        c.lineWidth=Math.max(1.2,T*.04);
-        rrect(c,glx-gw/2,gly-T*.27,gw,T*.54,T*.27); c.stroke();
-        c.fillStyle="#5f3dc4"; c.textAlign="center"; c.textBaseline="middle";
-        c.fillText(glabel,glx,gly+T*.02);
+        rrect(c,glx-gw/2,gly-T*.4,gw,T*.8,T*.4,"rgba(253,246,224,.97)");
+        c.strokeStyle="#7b2ff7";
+        c.lineWidth=Math.max(1.6,T*.05);
+        rrect(c,glx-gw/2,gly-T*.4,gw,T*.8,T*.4); c.stroke();
+        c.fillStyle="#123a6d"; c.textAlign="center"; c.textBaseline="middle";
+        c.fillText(glabel,glx,gly+T*.03);
         c.restore();
       }
       c.restore();
