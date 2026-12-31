@@ -4323,7 +4323,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 144</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 145</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4332,7 +4332,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 144;
+var GAME_REVISION = 145;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -4514,18 +4514,18 @@ var MONTH_THEMES = [
 ];
 var MONTH = SEASON_DATE.getMonth(), MONTH_DAY = SEASON_DATE.getDate();
 var CHRISTMAS = MONTH === 11;
-/* Revision 144: the birthday theme runs a full week by the
-   player's calendar — December 31 through January 6 —
-   overriding December's Christmas dressing on the 31st and
+/* Revision 145: the birthday theme runs by the player's
+   calendar — December 30 through January 10 — overriding
+   December's Christmas dressing on the 30th and 31st and
    January's theme (New Year's Day greeting included) on
-   January 1–6. Outside the window nothing changes. */
-var BIRTHDAY = (MONTH === 11 && MONTH_DAY === 31) ||
-               (MONTH === 0 && MONTH_DAY >= 1 && MONTH_DAY <= 6);
+   January 1–10. Outside the window nothing changes. */
+var BIRTHDAY = (MONTH === 11 && MONTH_DAY >= 30) ||
+               (MONTH === 0 && MONTH_DAY >= 1 && MONTH_DAY <= 10);
 var NEW_YEARS_EVE = BIRTHDAY;
 
-/* Revision 144: the birthday week, December 31 to
-   January 6 — the birthday party laid over Christmas on
-   the 31st and over the New Year theme after it: a gold
+/* Revision 145: the birthday run, December 30 to
+   January 10 — the birthday party laid over Christmas on
+   the 30th and 31st and over the New Year theme after it: a gold
    crown on the special guest, black party cones on the
    critters, Hogg Country in his regular cap, cake and
    balloons at the shelter, confetti and fireworks. */
@@ -4541,7 +4541,7 @@ function applyBirthdayTheme(t){
   t.badHatOne = "black party cone"; t.badHats = "black party cones";
   t.bulbs = ["#f2c14e","#ff6b9d","#2ec4b6","#fff3d6"]; t.wire = "#5b3a8e";
   t.air = "confetti"; t.decor = "birthday"; t.decorName = "Birthday cake";
-  t.preview = "The biggest days in the game: Jimmy's birthday and New Year's Eve, running a full week, December 31 to January 6. A gold crown on the special guest, black party cones on the critters, cake and balloons at the shelter, confetti in the air and fireworks through the whole section. Hogg Country keeps his regular cap. Happy Birthday, Hogg Country!";
+  t.preview = "The biggest days in the game: Jimmy's birthday and New Year's Eve, running December 30 to January 10. A gold crown on the special guest, black party cones on the critters, cake and balloons at the shelter, confetti in the air and fireworks through the whole section. Hogg Country keeps his regular cap. Happy Birthday, Hogg Country!";
   return t;
 }
 function cloneTheme(src){
@@ -4684,12 +4684,12 @@ function themeForPreview(month, birthday){
   document.getElementById("splash").appendChild(garland.cloneNode(true));
 })();
 
-/* Revision 144: the birthday-week countdown — one live line
+/* Revision 145: the birthday countdown — one live line
    on the splash sign, alongside the season line, and never
    over the maze. On December 31 it counts down to midnight;
-   on January 1–6 it counts down to January 7 at midnight,
-   the end of the seven-day run. Outside the window the line
-   stays hidden and no timer runs. */
+   on the other days of the run it counts down to January 11
+   at midnight, the end of the December 30–January 10 run.
+   Outside the window the line stays hidden and no timer runs. */
 (function birthdayCountdown(){
   var el = document.getElementById("splash-countdown");
   if(!el || !BIRTHDAY) return;
@@ -4701,7 +4701,7 @@ function themeForPreview(month, birthday){
     var dec31 = now.getMonth() === 11 && now.getDate() === 31;
     var target = dec31
       ? new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0)
-      : new Date(now.getFullYear(), 0, 7, 0, 0, 0);
+      : new Date(now.getFullYear() + (now.getMonth() === 11 ? 1 : 0), 0, 11, 0, 0, 0);
     var ms = target - now;
     if(ms <= 0 && !dec31){
       /* the week is over: hide the line and stop the clock */
