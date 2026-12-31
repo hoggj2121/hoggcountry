@@ -4350,7 +4350,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 146;
+var GAME_REVISION = 147;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -10958,18 +10958,27 @@ function drawFrame(){
       c.save();
       var rp=.5+Math.sin(G.time*4+cr.bobSeed)*.5;
       c.globalAlpha= warnPhase? .4 : .22+rp*.12;
-      circ(c,crx,cry,T*.82, showEdible? "#4da3ff" : "#ff3b30");
+      circ(c,crx,cry,T*1.02, showEdible? "#4da3ff" : "#ff3b30");
       c.globalAlpha=.95;
       c.strokeStyle= showEdible? "#0096ff" : "#e11d2e";
       c.lineWidth=Math.max(2,T*(warnPhase? .115 : .085));
       c.beginPath();
-      c.ellipse(crx,cry+T*.42,T*.6+rp*T*.05,T*.2+rp*T*.03,0,0,Math.PI*2);
+      c.ellipse(crx,cry+T*.54,T*.78+rp*T*.06,T*.28+rp*T*.04,0,0,Math.PI*2);
       c.stroke();
       c.restore();
     }
     c.save();
-    c.translate(crx,cry);
-    c.scale(T/32*1.14,T/32*1.14);
+    /* Rev 147: bad guys drawn bigger and taller so they read
+       at a glance on a phone — draw scale only, the movement
+       footprint is unchanged. Den critters grow a little less
+       so they still fit the shelter interior, and active ones
+       lift slightly so their feet stay near the floor line. */
+    var csx=1.30, csy=1.50;
+    if(cr.def.id==="bear"||cr.def.id==="bigfoot"){ csx=1.32; csy=1.55; }
+    else if(cr.def.id==="snake"){ csx=1.22; csy=1.45; }
+    if(cr.state==="den"){ csx*=.88; csy*=.88; c.translate(crx,cry); }
+    else c.translate(crx,cry-T*.07);
+    c.scale(T/32*csx,T/32*csy);
     if(cr.state==="eyes"||cr.state==="entering") drawEyesOnly(c,cr.dir);
     else DRAW[cr.def.id](c,{ phase:cr.phase, dir:cr.dir, scared: showEdible });
     if(G.rootT>0 && cr.state==="active"){
