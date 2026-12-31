@@ -322,6 +322,16 @@ window.TrailView = (function(){
     font-variant-numeric:tabular-nums; white-space:nowrap;
   }
   .splash-countdown[hidden]{ display:none; }
+  .splash-nye{ margin:10px auto 0; text-align:center; }
+  .splash-nye[hidden]{ display:none; }
+  .splash-nye-banner{
+    display:block; padding:6px 14px; border-radius:10px;
+    background:linear-gradient(180deg,#1b1440,#123a6d); color:#f2c14e;
+    font-weight:900; letter-spacing:.18em; font-size:15px;
+    border:2px solid #f2c14e; text-shadow:0 1px 0 rgba(0,0,0,.5);
+  }
+  .splash-cake{ margin-top:6px; line-height:0; }
+  .splash-cake svg{ width:150px; max-width:52vw; height:auto; display:block; margin:0 auto; }
   .splash-inner{
     grid-area:inner; align-self:start; position:relative; z-index:1;
     display:flex; flex-direction:column; align-items:center; text-align:center;
@@ -1357,6 +1367,10 @@ window.TrailView = (function(){
     background-repeat:repeat-x;
   }
   html.christmas .panel h2::after{ content:" \2726"; color:#f59f00; font-size:.8em; }
+  html.nye .xmas-bulb{
+    border-radius:0; width:13px; height:13px; margin:-6.5px;
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  }
   #nye-fireworks{ position:fixed; inset:0; z-index:210; pointer-events:none; }
   @media (prefers-reduced-motion: reduce){
     .xmas-bulb{ animation:none; opacity:.9; }
@@ -3905,6 +3919,10 @@ window.TrailView = (function(){
         <div class="splash-route"><span class="blaze-mini" aria-hidden="true"></span><span>Springer to Katahdin &middot; 2,198 miles</span><span class="blaze-mini" aria-hidden="true"></span></div>
         <div class="splash-season" id="splash-season" hidden></div>
         <div class="splash-countdown" id="splash-countdown" hidden></div>
+        <div class="splash-nye" id="splash-nye" hidden>
+          <span class="splash-nye-banner">&#10022; HAPPY NEW YEAR! &#10022;</span>
+          <div class="splash-cake" aria-hidden="true"><svg viewBox="0 0 200 170" focusable="false"><ellipse cx="100" cy="152" rx="82" ry="10" fill="#fdfaf0" stroke="#d9c9a8" stroke-width="2"/><rect x="28" y="98" width="144" height="52" rx="8" fill="#7a4a2a"/><rect x="28" y="98" width="144" height="16" rx="8" fill="#ff8fab"/><rect x="46" y="58" width="108" height="44" rx="7" fill="#fdf3e0"/><rect x="46" y="58" width="108" height="15" rx="7" fill="#ff6b9d"/><g><rect x="62" y="22" width="7" height="34" rx="3" fill="#2ec4b6"/><rect x="82" y="18" width="7" height="38" rx="3" fill="#f2c14e"/><rect x="97" y="22" width="7" height="34" rx="3" fill="#9b5de5"/><rect x="112" y="18" width="7" height="38" rx="3" fill="#ff6b9d"/><rect x="132" y="22" width="7" height="34" rx="3" fill="#2ec4b6"/></g><g fill="#ffb703"><ellipse cx="65.5" cy="12" rx="5" ry="9"/><ellipse cx="85.5" cy="8" rx="5" ry="9"/><ellipse cx="100.5" cy="12" rx="5" ry="9"/><ellipse cx="115.5" cy="8" rx="5" ry="9"/><ellipse cx="135.5" cy="12" rx="5" ry="9"/></g><g fill="#fff3c4"><ellipse cx="65.5" cy="15" rx="2.2" ry="4.5"/><ellipse cx="85.5" cy="11" rx="2.2" ry="4.5"/><ellipse cx="100.5" cy="15" rx="2.2" ry="4.5"/><ellipse cx="115.5" cy="11" rx="2.2" ry="4.5"/><ellipse cx="135.5" cy="15" rx="2.2" ry="4.5"/></g><g fill="#e23b3b"><circle cx="52" cy="128" r="6"/><circle cx="78" cy="136" r="6"/><circle cx="106" cy="128" r="6"/><circle cx="132" cy="136" r="6"/><circle cx="152" cy="128" r="6"/></g></svg></div>
+        </div>
       </div>
     </div>
     <div class="splash-art">
@@ -4332,7 +4350,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 145;
+var GAME_REVISION = 146;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -4533,10 +4551,11 @@ function applyBirthdayTheme(t){
   t.birthday = true;
   t.tag = "Jimmy's birthday";
   t.footer = "Happy Birthday, Hogg Country!";
-  t.splash = "Happy Birthday, Hogg Country! New Year's Eve party on the trail";
+  t.splash = "Happy Birthday, Hogg Country! Happy New Year — New Year's Eve party on the trail";
   t.title = "Happy Birthday, Hogg Country! — White Blaze Run";
   t.mile = "Happy Birthday, Hogg Country! · New Year's Eve party on the trail";
-  t.overlay = " <b>Happy Birthday, Hogg Country!</b> New Year's Eve party on the trail — fireworks over the shelter.";
+  t.overlay = " <b>Happy Birthday, Hogg Country!</b> Happy New Year! New Year's Eve party on the trail — fireworks over the shelter.";
+  t.goodHat = "party"; t.goodHatOne = "party cone"; t.goodHats = "party cones";
   t.ramdino = "Happy Birthday, Hogg Country! New Year's Eve on the trail, folks — a gold crown on our special guest, black party cones on the critters, fireworks over the shelter!";
   t.badHatOne = "black party cone"; t.badHats = "black party cones";
   t.bulbs = ["#f2c14e","#ff6b9d","#2ec4b6","#fff3d6"]; t.wire = "#5b3a8e";
@@ -4632,8 +4651,10 @@ function themeForPreview(month, birthday){
 (function applyMonthTheme(){
   var root = document.documentElement;
   root.classList.add("season");
-  if(CHRISTMAS) root.classList.add("christmas");
+  if(CHRISTMAS && !BIRTHDAY) root.classList.add("christmas");
   if(NEW_YEARS_EVE) root.classList.add("nye");
+  var splashNye = document.getElementById("splash-nye");
+  if(splashNye && BIRTHDAY) splashNye.hidden = false;
   MONTH_THEME.bulbs.forEach(function(col,i){
     root.style.setProperty("--bulb"+(i+1), col);
   });
@@ -5828,6 +5849,7 @@ function goodHat(c,x,y,w,tilt){
     case "sunflower": capHat(c,x,y,w,tilt,["#ff8a1e","#f2a81e"],"#c05621","sunflower"); break;
     case "pumpkin": pumpkinHat(c,x,y,w,tilt); break;
     case "harvest": capHat(c,x,y,w,tilt,["#a0522d","#c97b3d"],"#6b4526","leaf"); break;
+    case "party": partyHat(c,x,y,w,tilt,false); break;
     default: santaHat(c,x,y,w,tilt);
   }
 }
@@ -6161,11 +6183,12 @@ function drawBear(c,o){
 /* ---------- Bigfoot ---------- */
 function drawBigfoot(c,o){
   o=o||{}; var phase=o.phase||0, dir=o.dir||DIRS.left, scared=!!o.scared;
+  var abom = !scared && curBirthday();
   var s=Math.sin(phase), bob=-Math.abs(Math.cos(phase))*2.4;
-  var fur  = scared? "#5b8cff" : "#7a5230",
-      furD = scared? "#3a6fe0" : "#5c3d22",
-      furL = scared? "#8ab0ff" : "#9a6a42",
-      skin = scared? "#c3d2e6" : "#a87e5c";
+  var fur  = scared? "#5b8cff" : abom? "#eef6ff" : "#7a5230",
+      furD = scared? "#3a6fe0" : abom? "#b9cfe6" : "#5c3d22",
+      furL = scared? "#8ab0ff" : abom? "#ffffff" : "#9a6a42",
+      skin = scared? "#c3d2e6" : abom? "#d7e6f5" : "#a87e5c";
   shadow(c,12);
   c.save(); c.scale(dir.x>0?-1:1,1); c.translate(0,bob);
 
@@ -6216,7 +6239,7 @@ function drawBigfoot(c,o){
   /* face */
   ell(c,0,-16.6,6.6,6.8,skin);
   ell(c,0,-20.4,7,2.6,furD);                       /* heavy brow ridge */
-  ell(c,0,-14.6,2.2,1.8, scared? "#93a9c9":"#8a6444");
+  ell(c,0,-14.6,2.2,1.8, scared? "#93a9c9" : abom? "#7fb2d9" : "#8a6444");
   if(scared){
     scaredMouth(c,0,-10.8,7.5);
     eyes(c,0,-18.4,3.6,2.3,{x:0,y:0},true);
@@ -6226,7 +6249,7 @@ function drawBigfoot(c,o){
     /* deep-set amber eyes */
     [-1,1].forEach(function(side){
       circ(c,side*3.6,-18.2,2.7,"#1c1008");
-      circ(c,side*3.6+(dir.x?-.8:0),-18.2+dir.y*.8,1.7,"#f2b63c");
+      circ(c,side*3.6+(dir.x?-.8:0),-18.2+dir.y*.8,1.7, abom? "#57b7e8" : "#f2b63c");
       circ(c,side*3.6+(dir.x?-.8:0),-18.2+dir.y*.8,.85,"#1c1008");
       circ(c,side*3.6-.4,-19,.5,"#fff");
     });
@@ -8006,7 +8029,7 @@ function drawBonus(c,kind,t){
     ell(c,-9,15,6.4,3.4,"#7d8794"); ell(c,9.5,15.4,5.6,3,"#6a7482");
     ell(c,-8.4,10.6,4.4,2.8,"#8d97a4");
   }
-  if(CHRISTMAS){
+  if(CHRISTMAS && !BIRTHDAY){
     /* a gift bow on the trail magic — somebody wrapped it */
     c.save(); c.translate(11.5,-13.5); c.rotate(.18);
     [-1,1].forEach(function(side){
@@ -8021,7 +8044,6 @@ function drawBonus(c,kind,t){
     circ(c,0,0,2.6,"#e23b3b");
     circ(c,-.8,-.8,.9,"rgba(255,255,255,.55)");
     c.restore();
-    if(BIRTHDAY) decorBalloon(c,-12.5,-14,.62,"#ff6b9d");
   } else {
     /* the month's mark on the trail magic */
     var bDecor = monthDecorFor(G.theme);
@@ -8803,22 +8825,25 @@ function paintTerrain(theme, maze, T, W, H){
     line(c,-5,1.6,5,-1.4,"#5a3d22",2.6); line(c,-4.4,-1.6,5,1.8,"#4a3018",2.6);
     c.restore();
     plaque(9.5*T,10.52*T,4.6*T,theme.shelterShort);
-    if(CHRISTMAS){
+    if(BIRTHDAY){
+      /* Revision 146: the birthday / New Year's Eve shelter —
+         no wreaths, no stockings: bunting, balloons and a
+         big birthday cake on the platform */
+      decorBunting(c,7.55*T,8.92*T,11.45*T,8.92*T,T*.16,
+                   ["#f2c14e","#ff6b9d","#2ec4b6","#9b5de5"],T/32);
+      decorBunting(c,7.7*T,9.28*T,11.3*T,9.28*T,T*.14,
+                   ["#ff6b9d","#f2c14e","#9b5de5","#2ec4b6"],T/32);
+      decorBalloon(c,7.62*T,8.06*T,T/32*.95,"#ff6b9d");
+      decorBalloon(c,11.38*T,8.06*T,T/32*.95,"#2ec4b6");
+      decorBalloon(c,7.85*T,9.55*T,T/32*.85,"#f2c14e");
+      decorBalloon(c,11.15*T,9.55*T,T/32*.85,"#9b5de5");
+      decorCake(c,9.35*T,9.40*T,T/32*1.7);
+    } else if(CHRISTMAS){
       /* wreaths on the shelter roof, stockings hung by the posts */
       xmasWreath(c,8.17*T,8.48*T,T*.21);
       xmasWreath(c,10.83*T,8.48*T,T*.21);
       xmasStocking(c,7.72*T,8.9*T,T/32*.72,"#c62828");
       xmasStocking(c,11.28*T,8.9*T,T/32*.72,"#18bf5f");
-      if(BIRTHDAY){
-        /* and the birthday party on top of Christmas:
-           bunting across the roof, balloons, and cake
-           on the shelter platform */
-        decorBunting(c,7.55*T,8.92*T,11.45*T,8.92*T,T*.16,
-                     ["#f2c14e","#ff6b9d","#2ec4b6","#9b5de5"],T/32);
-        decorBalloon(c,7.62*T,8.06*T,T/32*.95,"#ff6b9d");
-        decorBalloon(c,11.38*T,8.06*T,T/32*.95,"#2ec4b6");
-        decorCake(c,8.42*T,9.72*T,T/32*.92);
-      }
     } else {
       /* the month's decorations on the shelter */
       if(mDecor==="flags")
@@ -8877,7 +8902,7 @@ function paintTerrain(theme, maze, T, W, H){
     else pineTree(c,cx,cy,s*.78,pal.tree,r);
   }
 
-  if(CHRISTMAS){
+  if(CHRISTMAS && !BIRTHDAY){
     /* two big decorated trees up the hill from the shelter,
        presents underneath, and a few more out in the woods */
     xmasTree(c,6.5*T,6.6*T,T/32*1.12);
@@ -8997,7 +9022,7 @@ function paintTerrain(theme, maze, T, W, H){
       line(c,7.5,-14,6.2,-16.5,"#2c3438",2.2);
       c.restore();
     }
-    if(CHRISTMAS){
+    if(CHRISTMAS && !BIRTHDAY){
       /* a little tree between the tents, stockings on a line */
       xmasTree(c,x0+w*.5,y0+h*.34,T/32*.92);
       c.save();
@@ -9798,13 +9823,17 @@ function seedAir(){
   G.air=[];
   if(reduced) return;
   var ak=airKind();
-  var n = ak==="snow" ? (G.theme.air==="snow" ? 90 : 48)
+  var bday=!!MONTH_THEME.birthday;
+  var n = bday ? 110
+        : ak==="snow" ? (G.theme.air==="snow" ? 90 : 48)
         : ak==="rain" ? 110 : ak==="confetti" ? 56
         : ak==="leaf" ? 34 : ak==="ripple" ? 22
         : ak==="heart" ? 24 : 30;
   for(var i=0;i<n;i++){
-    G.air.push({ x:Math.random()*COLS, y:Math.random()*ROWS,
-                 s:.5+Math.random(), p:Math.random()*Math.PI*2, t:Math.random() });
+    var pt={ x:Math.random()*COLS, y:Math.random()*ROWS,
+             s:.5+Math.random(), p:Math.random()*Math.PI*2, t:Math.random() };
+    if(bday) pt.k = Math.random()<.6 ? "snow" : "confetti";
+    G.air.push(pt);
   }
 }
 
@@ -10459,7 +10488,7 @@ function updateParticles(dt){
   G.floaters=G.floaters.filter(function(f){ f.t+=dt; return f.t<f.life; });
   /* ambient air */
   G.air.forEach(function(a){
-    var k=airKind();
+    var k=a.k || airKind();
     if(k==="snow"){ a.y+=dt*(1.1+a.s*1.3); a.x+=Math.sin(G.time*1.4+a.p)*dt*.7; }
     else if(k==="leaf"){ a.y+=dt*(.8+a.s); a.x+=Math.sin(G.time*2.2+a.p)*dt*1.6 - dt*.3; a.p+=dt*3; }
     else if(k==="firefly"){ a.x+=Math.sin(G.time*.7+a.p)*dt*.55; a.y+=Math.cos(G.time*.9+a.p*1.7)*dt*.4; }
@@ -10528,7 +10557,7 @@ function drawFrame(){
   /* string lights twinkling on the shelter eave and along
      the tent clearings, in the month's colours */
   {
-    var bulbCols=MONTH_THEME.bulbs, bi2=0;
+    var bulbCols=MONTH_THEME.birthday ? ["#f2c14e","#eef0f6","#ffd700","#c9cede"] : MONTH_THEME.bulbs, bi2=0;
     [[7.55,11.45,8.94],[.35,3.65,6.32],[15.35,18.65,10.32]].forEach(function(seg){
       var n=Math.max(6,Math.round((seg[1]-seg[0])/.36)), i;
       for(i=0;i<=n;i++,bi2++){
@@ -10990,7 +11019,7 @@ function drawFrame(){
 
   /* ambient air */
   G.air.forEach(function(a){
-    var x=a.x*T, y=a.y*T, k=airKind();
+    var x=a.x*T, y=a.y*T, k=a.k || airKind();
     c.save();
     if(k==="snow"){
       c.globalAlpha=.55+a.s*.3; c.fillStyle="#ffffff";
@@ -14363,15 +14392,15 @@ if(FIREWORKS){
     ? ["#f2c14e","#e23b3b","#3fae5a","#fff3d6","#7ab8e8","#d9a0e8","#ff9a3c"]
     : MONTH===6 ? ["#e23b3b","#ffffff","#2b6cb0","#f2c14e"]
     : ["#f2c14e","#ffffff","#7ab8e8","#2ec4b6"];
-  var fwGap = BIRTHDAY ? 520 : MONTH===6 ? 1500 : 950;
-  var fwSpread = BIRTHDAY ? 680 : 1200;
+  var fwGap = BIRTHDAY ? 230 : MONTH===6 ? 1500 : 950;
+  var fwSpread = BIRTHDAY ? 380 : 1200;
   var rockets = [], sparks = [], nextLaunch = 0;
   function fwBurst(x,y){
     var colA = fwColors[Math.floor(Math.random()*fwColors.length)];
     var colB = fwColors[Math.floor(Math.random()*fwColors.length)];
     var ring = Math.random() < .3;
-    var n = reduced ? 34 : 78 + Math.floor(Math.random()*36);
-    var base = (Math.min(FW,FH) * .16 + 60) * (0.8 + Math.random()*.45);
+    var n = reduced ? 34 : (BIRTHDAY ? 104 + Math.floor(Math.random()*44) : 78 + Math.floor(Math.random()*36));
+    var base = (Math.min(FW,FH) * (BIRTHDAY ? .21 : .16) + 60) * (0.8 + Math.random()*.45);
     for(var i=0;i<n;i++){
       var a = Math.random()*Math.PI*2;
       var sp = ring ? base*(0.92+Math.random()*.14)
@@ -14382,7 +14411,8 @@ if(FIREWORKS){
         col: Math.random()<.72 ? colA : colB,
         r:1.5+Math.random()*1.5 });
     }
-    if(sparks.length > 560) sparks.splice(0, sparks.length-560);
+    var fwCap = BIRTHDAY ? 950 : 560;
+    if(sparks.length > fwCap) sparks.splice(0, sparks.length-fwCap);
   }
   function fwLaunch(){
     if(rockets.length > 6) return;
@@ -14409,7 +14439,7 @@ if(FIREWORKS){
     var dt = Math.min(.05,(now-fwLast)/1000); fwLast = now;
     if(now >= nextLaunch){
       fwLaunch();
-      if(!reduced && BIRTHDAY && Math.random() < .22){ fwLaunch(); fwLaunch(); }  /* a birthday volley */
+      if(!reduced && BIRTHDAY && Math.random() < .55){ fwLaunch(); fwLaunch(); }  /* a birthday volley */
       nextLaunch = now + (reduced ? 2800 : fwGap + Math.random()*fwSpread);
     }
     fctx.clearRect(0,0,FW,FH);
