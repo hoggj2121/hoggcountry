@@ -312,6 +312,16 @@ window.TrailView = (function(){
     background:#fff3b0; color:#c2410c; font-size:15px; font-weight:800;
   }
   .splash-season[hidden]{ display:none; }
+  /* Revision 144: the birthday-week countdown line, on the
+     splash sign under the season line — signage only,
+     never over the maze */
+  .splash-countdown{
+    display:block; width:fit-content; max-width:100%; margin:8px auto 0;
+    padding:4px 14px; border-radius:999px;
+    background:var(--navy); color:#fff3d6; font-size:15px; font-weight:800;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .splash-countdown[hidden]{ display:none; }
   .splash-inner{
     grid-area:inner; align-self:start; position:relative; z-index:1;
     display:flex; flex-direction:column; align-items:center; text-align:center;
@@ -375,6 +385,7 @@ window.TrailView = (function(){
     .splash-route{ font-size:13.5px; gap:8px; white-space:nowrap; }
     .blaze-mini{ width:8px; height:21px; }
     .splash-season{ margin-top:7px; font-size:13px; }
+    .splash-countdown{ margin-top:6px; font-size:13px; }
     /* the wide banner bleeds edge to edge across the
        splash, so the artwork fills the phone's width and
        the Start button still lands on the first screen */
@@ -3893,6 +3904,7 @@ window.TrailView = (function(){
         <h1>White Blaze <span class="run">Run</span></h1>
         <div class="splash-route"><span class="blaze-mini" aria-hidden="true"></span><span>Springer to Katahdin &middot; 2,198 miles</span><span class="blaze-mini" aria-hidden="true"></span></div>
         <div class="splash-season" id="splash-season" hidden></div>
+        <div class="splash-countdown" id="splash-countdown" hidden></div>
       </div>
     </div>
     <div class="splash-art">
@@ -4311,7 +4323,7 @@ window.TrailView = (function(){
     </div>
   </div>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 143</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 144</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4320,7 +4332,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 143;
+var GAME_REVISION = 144;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -4502,12 +4514,21 @@ var MONTH_THEMES = [
 ];
 var MONTH = SEASON_DATE.getMonth(), MONTH_DAY = SEASON_DATE.getDate();
 var CHRISTMAS = MONTH === 11;
-var BIRTHDAY = CHRISTMAS && MONTH_DAY === 31;
+/* Revision 144: the birthday theme runs a full week by the
+   player's calendar — December 31 through January 6 —
+   overriding December's Christmas dressing on the 31st and
+   January's theme (New Year's Day greeting included) on
+   January 1–6. Outside the window nothing changes. */
+var BIRTHDAY = (MONTH === 11 && MONTH_DAY === 31) ||
+               (MONTH === 0 && MONTH_DAY >= 1 && MONTH_DAY <= 6);
 var NEW_YEARS_EVE = BIRTHDAY;
 
-/* December 31 only: Christmas, plus the birthday party —
-   crown on Hogg Country, party hats on the critters, cake
-   and balloons at the shelter, confetti and fireworks. */
+/* Revision 144: the birthday week, December 31 to
+   January 6 — the birthday party laid over Christmas on
+   the 31st and over the New Year theme after it: a gold
+   crown on the special guest, black party cones on the
+   critters, Hogg Country in his regular cap, cake and
+   balloons at the shelter, confetti and fireworks. */
 function applyBirthdayTheme(t){
   t.birthday = true;
   t.tag = "Jimmy's birthday";
@@ -4516,11 +4537,11 @@ function applyBirthdayTheme(t){
   t.title = "Happy Birthday, Hogg Country! — White Blaze Run";
   t.mile = "Happy Birthday, Hogg Country! · New Year's Eve party on the trail";
   t.overlay = " <b>Happy Birthday, Hogg Country!</b> New Year's Eve party on the trail — fireworks over the shelter.";
-  t.ramdino = "Happy Birthday, Hogg Country! New Year's Eve on the trail, folks — crown on the birthday hiker, party hats on the critters, fireworks over the shelter!";
-  t.badHatOne = "party hat"; t.badHats = "party hats";
+  t.ramdino = "Happy Birthday, Hogg Country! New Year's Eve on the trail, folks — a gold crown on our special guest, black party cones on the critters, fireworks over the shelter!";
+  t.badHatOne = "black party cone"; t.badHats = "black party cones";
   t.bulbs = ["#f2c14e","#ff6b9d","#2ec4b6","#fff3d6"]; t.wire = "#5b3a8e";
   t.air = "confetti"; t.decor = "birthday"; t.decorName = "Birthday cake";
-  t.preview = "The biggest day in the game: Jimmy's birthday and New Year's Eve. A crown on Hogg Country, party hats on the critters, cake and balloons at the shelter, confetti in the air and fireworks through the whole section. Happy Birthday, Hogg Country!";
+  t.preview = "The biggest days in the game: Jimmy's birthday and New Year's Eve, running a full week, December 31 to January 6. A gold crown on the special guest, black party cones on the critters, cake and balloons at the shelter, confetti in the air and fireworks through the whole section. Hogg Country keeps his regular cap. Happy Birthday, Hogg Country!";
   return t;
 }
 function cloneTheme(src){
@@ -4661,6 +4682,45 @@ function themeForPreview(month, birthday){
   document.getElementById("board-frame").appendChild(garland);
   /* the same string lights across the trailhead splash */
   document.getElementById("splash").appendChild(garland.cloneNode(true));
+})();
+
+/* Revision 144: the birthday-week countdown — one live line
+   on the splash sign, alongside the season line, and never
+   over the maze. On December 31 it counts down to midnight;
+   on January 1–6 it counts down to January 7 at midnight,
+   the end of the seven-day run. Outside the window the line
+   stays hidden and no timer runs. */
+(function birthdayCountdown(){
+  var el = document.getElementById("splash-countdown");
+  if(!el || !BIRTHDAY) return;
+  el.hidden = false;
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  var timer = null;
+  function tick(){
+    var now = new Date();
+    var dec31 = now.getMonth() === 11 && now.getDate() === 31;
+    var target = dec31
+      ? new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0)
+      : new Date(now.getFullYear(), 0, 7, 0, 0, 0);
+    var ms = target - now;
+    if(ms <= 0 && !dec31){
+      /* the week is over: hide the line and stop the clock */
+      el.hidden = true;
+      if(timer) clearInterval(timer);
+      return;
+    }
+    if(ms < 0) ms = 0;
+    var totalSec = Math.floor(ms / 1000);
+    var d = Math.floor(totalSec / 86400);
+    var h = Math.floor((totalSec % 86400) / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    el.textContent = dec31
+      ? "New Year countdown — " + pad(h) + ":" + pad(m) + ":" + pad(s)
+      : "Birthday week countdown — " + d + "d " + pad(h) + ":" + pad(m) + ":" + pad(s);
+  }
+  tick();
+  timer = setInterval(tick, 1000);
 })();
 
 var COLS = 19, ROWS = 21, TUNNEL_Y = 9;
@@ -5668,7 +5728,7 @@ function pumpkinHat(c,x,y,w,tilt){
   c.restore();
 }
 function crownHat(c,x,y,w,tilt){
-  /* the birthday crown — Hogg Country only, December 31 */
+  /* the gold crown — the special guests' birthday-week hat (Revision 144) */
   c.save(); c.translate(x,y); c.rotate(tilt||0);
   c.beginPath();
   c.moveTo(-w*.46,w*.08);
@@ -5727,12 +5787,16 @@ function witchHat(c,x,y,w,tilt){
   rrect(c,-w*.055,-w*.155,w*.11,w*.07,w*.025,"#3a2c4a");
   c.restore();
 }
-function partyHat(c,x,y,w,tilt){
+function partyHat(c,x,y,w,tilt,black){
   /* birthday party cone; the colour is picked from where
-     the critter stands, so each of the four gets his own */
+     the critter stands, so each of the four gets his own.
+     Revision 144: in the birthday week every critter's cone
+     is solid black instead — near-black body, dark-gray
+     shading stripes, the cream pompom kept. */
   var cols=[["#e23b3b","#f2c14e"],["#2ec4b6","#ffffff"],
             ["#9b5de5","#ff8fab"],["#f2a81e","#2b6cb0"]];
-  var pick=cols[Math.abs(Math.round(x*3+y))%4];
+  var pick= black ? ["#17171c","#43434e"]
+                  : cols[Math.abs(Math.round(x*3+y))%4];
   c.save(); c.translate(x,y); c.rotate(tilt||0);
   c.beginPath();
   c.moveTo(-w*.4,w*.06);
@@ -5769,7 +5833,7 @@ function goodHat(c,x,y,w,tilt){
 }
 function badHat(c,x,y,w,tilt){
   var t=curTheme();
-  if(curBirthday()){ partyHat(c,x,y,w,tilt); return; }
+  if(curBirthday()){ partyHat(c,x,y,w,tilt,true); return; }  /* Revision 144: black cones in the birthday week */
   if(t.badHat==="witch"){ witchHat(c,x,y,w,tilt); return; }
   if(t.badHat==="scrooge"){ scroogeHat(c,x,y,w,tilt); return; }
   topHat(c,x,y,w,tilt,t.badColor||"#241a20",t.badBand||"#e23b3b",t.buckle);
@@ -5778,9 +5842,10 @@ function hikerHat(c,x,y,w,tilt){
   /* Cartoon Hogg Country wears his own gray cap, the same
      one from his character sheet, in every month — the
      tramily and guests still wear the good guys' hat of
-     the month around him. On his birthday, it's the crown. */
-  if(curBirthday()) crownHat(c,x,y,w,tilt);
-  else capHat(c,x,y,w,tilt,["#6b7280","#59616b","#7d8590"],"#454c54");
+     the month around him. Revision 144: he keeps the cap
+     through the birthday week too — the gold crown belongs
+     to the special guests now. */
+  capHat(c,x,y,w,tilt,["#6b7280","#59616b","#7d8590"],"#454c54");
 }
 
 /* ---------- the hiker ---------- */
@@ -6016,10 +6081,9 @@ function drawHiker(c, o){
        the cartoon, so the sprite goes without too */
     line(c,hx-5.1,hy-4.6,hx-.6,hy-5.1,"#8d949c",1.9);
     line(c,hx+1.8,hy-5.1,hx+6,hy-4.6,"#8d949c",1.9);
-    /* his gray cap — a crown on his birthday */
+    /* his gray cap, birthday week included (Revision 144) */
     hikerHat(c,hx,hy-6.2,18.2,-.07);
-    if(!curBirthday())
-      rrect(c,hx-.9,hy-13.6,3,4.8,.7,"#fdfaf0");   /* white blaze on the cap */
+    rrect(c,hx-.9,hy-13.6,3,4.8,.7,"#fdfaf0");   /* white blaze on the cap */
   }
   pole(1, liftL);
   c.restore();
@@ -7008,7 +7072,12 @@ function drawTramily(c, def, o){
        (Fresh Ground, the Cookie Lady and the special guests)
        still wears the friendly hat of the month. Revision 66
        gave Ramdino his own cap, below. */
-    if(def.id==="lookingglass"){
+    if(def.guest && curBirthday()){
+      /* Revision 144: during the birthday week the special
+         guest wears the gold crown for the whole visit, in
+         place of any other hat in this chain */
+      crownHat(c,hx+1.5,hy-7.4,17,-.12);
+    } else if(def.id==="lookingglass"){
       beanieHat(c,hx+1.5,hy-7.4,17,-.12,"#0f7a7a","#e8e2d0");
     } else if(def.id==="cadence"){
       capHat(c,hx+1.5,hy-7.4,17,-.12,["#5f7038","#4e5e2c"],"#43512a");
